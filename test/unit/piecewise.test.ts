@@ -359,8 +359,8 @@ describe('Recalibrated Modifiers — EY Preservation', () => {
       maxTime: 240,
       globalTemp: 93,
       finesFraction: 0.15,
-      methodModifierFast: 0.99,
-      methodModifierSlow: 1.30
+      methodModifierFast: 0.238,
+      methodModifierSlow: 0.309
     }))
     const ey = curve[curve.length - 1].yield
     expect(ey).toBeGreaterThanOrEqual(BASELINE_FP_EY * 0.995)
@@ -376,8 +376,8 @@ describe('Recalibrated Modifiers — EY Preservation', () => {
       maxTime: 25,
       globalTemp: 93,
       finesFraction: 0.15,
-      methodModifierFast: 12.0,
-      methodModifierSlow: 4.0
+      methodModifierFast: 9.2,
+      methodModifierSlow: 2.9
     }))
     const ey = curve[curve.length - 1].yield
     expect(ey).toBeGreaterThanOrEqual(BASELINE_ESP_EY * 0.998)
@@ -393,8 +393,8 @@ describe('Recalibrated Modifiers — EY Preservation', () => {
       maxTime: 120,
       globalTemp: 85,
       finesFraction: 0.15,
-      methodModifierFast: 1.35,
-      methodModifierSlow: 1.20
+      methodModifierFast: 0.4395,
+      methodModifierSlow: 0.3865
     }))
     const ey = curve[curve.length - 1].yield
     expect(ey).toBeGreaterThanOrEqual(BASELINE_AP_EY * 0.995)
@@ -409,8 +409,8 @@ describe('Recalibrated Modifiers — EY Preservation', () => {
       grindSize: 1000,
       maxTime: 43200,
       finesFraction: 0.15,
-      methodModifierFast: 0.90,
-      methodModifierSlow: 0.45
+      methodModifierFast: 0.161,
+      methodModifierSlow: 0.081
     }))
     const ey = curve[curve.length - 1].yield
     expect(ey).toBeGreaterThanOrEqual(BASELINE_CB_EY * 0.995)
@@ -425,8 +425,8 @@ describe('Recalibrated Modifiers — EY Preservation', () => {
       maxTime: 43200,
       globalTemp: 20,
       finesFraction: 0.15,
-      methodModifierFast: 0.90,
-      methodModifierSlow: 0.45
+      methodModifierFast: 0.161,
+      methodModifierSlow: 0.081
     }))
     const earlyEY = curve[1].yield
     const finalEY = curve[curve.length - 1].yield

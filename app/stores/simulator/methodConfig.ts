@@ -55,11 +55,11 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
-    // Two-phase modifiers: immersion restricts the surface-wash phase via a
-    // stagnant boundary layer, but the 4 min steep still needs a modestly
-    // stronger diffusion term to land in the calibrated EY band.
-    methodModifierFast: 0.99,
-    methodModifierSlow: 1.30
+    // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
+    // Stagnant boundary layer suppresses surface wash; longer immersion extends
+    // diffusion. Preserves pre-fines default EY.
+    methodModifierFast: 0.238,
+    methodModifierSlow: 0.309
   },
   espresso: {
     id: 'espresso',
@@ -76,8 +76,11 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
-    methodModifierFast: 12.0,
-    methodModifierSlow: 4.0
+    // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
+    // Pressure-driven convective transfer greatly exceeds diffusion.
+    // Fines effect is small at espresso grind sizes (d₃₂ shift ≈ 15%).
+    methodModifierFast: 9.2,
+    methodModifierSlow: 2.9
   },
   aeropress: {
     id: 'aeropress',
@@ -94,10 +97,11 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
-    // Two-phase modifiers: gentle pressure and agitation make AeroPress a bit
-    // faster than neutral pour-over scaling without approaching espresso.
-    methodModifierFast: 1.35,
-    methodModifierSlow: 1.20
+    // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
+    // Gentle pressure and agitation moderately accelerate both phases.
+    // Preserves pre-fines default EY.
+    methodModifierFast: 0.4395,
+    methodModifierSlow: 0.3865
   },
   coldBrew: {
     id: 'coldBrew',
@@ -114,11 +118,11 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
-    // Two-phase modifiers: cold, static immersion suppresses both wash and
-    // diffusion phases; the slow phase is reduced most aggressively to keep
-    // 12 h extraction within the calibrated cold-brew band.
-    methodModifierFast: 0.90,
-    methodModifierSlow: 0.45
+    // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
+    // Cold, static immersion suppresses both phases. modSlow may be very small
+    // (~0.08–0.12); verified that slow phase still contributes >0.5% EY at 12h.
+    methodModifierFast: 0.161,
+    methodModifierSlow: 0.081
   }
 }
 
