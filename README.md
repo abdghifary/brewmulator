@@ -10,9 +10,9 @@ Physics-based coffee extraction simulator that combines a [Nuxt 4](https://nuxt.
 - **Saturation-Aware Physics** — Reversible kinetics model (Spiro & Selwood) where brew ratio correctly limits maximum extraction yield
 - **Thermal Modeling** — Newton cooling between pours, mass-weighted reheat on pour, Arrhenius temperature dependence
 - **CO₂ Bloom Simulation** — Models outgassing inhibition during the bloom phase of pour-over brewing
-- **Bimodal Grind Distribution** — Sauter mean diameter (d₃₂) models the effect of fines on extraction rate (V60)
+- **Bimodal Grind Distribution** — Sauter mean diameter (d₃₂) models the effect of fines on extraction rate for all brew methods
 - **Extraction Results** — Live readout of Extraction Yield %, TDS %, beverage weight, and zone classification
-- **Two-Phase Extraction Kinetics** — Physically accurate surface-wash + Fickian diffusion model (Moroney 2015) separates fast surface solubles from slow cell-wall diffusion for V60 pour-over brewing
+- **Two-Phase Extraction Kinetics** — Physically accurate surface-wash + Fickian diffusion model (Moroney 2015) separates fast surface solubles from slow cell-wall diffusion for all brew methods
 
 ## Tech Stack
 
