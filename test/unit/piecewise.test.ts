@@ -349,6 +349,109 @@ describe('Universal Fines — Non-V60 Methods', () => {
   })
 })
 
+describe('Recalibrated Modifiers — EY Preservation', () => {
+  it('French Press: fines-on EY is within 0.5% of baseline (requires recalibrated modifiers)', () => {
+    const BASELINE_FP_EY = 15.434121751983444
+    const curve = computePiecewiseCurve(makeParams({
+      pourSchedule: [{ startTime: 0, waterGrams: 320, temperature: 93 }],
+      coffeeGrams: 20,
+      grindSize: 800,
+      maxTime: 240,
+      globalTemp: 93,
+      finesFraction: 0.15,
+      methodModifierFast: 0.99,
+      methodModifierSlow: 1.30
+    }))
+    const ey = curve[curve.length - 1].yield
+    expect(ey).toBeGreaterThanOrEqual(BASELINE_FP_EY * 0.995)
+    expect(ey).toBeLessThanOrEqual(BASELINE_FP_EY * 1.005)
+  })
+
+  it('Espresso: fines-on EY is within 0.2% of baseline (requires recalibrated modifiers)', () => {
+    const BASELINE_ESP_EY = 17.981013786935378
+    const curve = computePiecewiseCurve(makeParams({
+      pourSchedule: [{ startTime: 0, waterGrams: 36, temperature: 93 }],
+      coffeeGrams: 18,
+      grindSize: 250,
+      maxTime: 25,
+      globalTemp: 93,
+      finesFraction: 0.15,
+      methodModifierFast: 12.0,
+      methodModifierSlow: 4.0
+    }))
+    const ey = curve[curve.length - 1].yield
+    expect(ey).toBeGreaterThanOrEqual(BASELINE_ESP_EY * 0.998)
+    expect(ey).toBeLessThanOrEqual(BASELINE_ESP_EY * 1.002)
+  })
+
+  it('AeroPress: fines-on EY is within 0.5% of baseline (requires recalibrated modifiers)', () => {
+    const BASELINE_AP_EY = 14.235991020497078
+    const curve = computePiecewiseCurve(makeParams({
+      pourSchedule: [{ startTime: 0, waterGrams: 225, temperature: 85 }],
+      coffeeGrams: 15,
+      grindSize: 600,
+      maxTime: 120,
+      globalTemp: 85,
+      finesFraction: 0.15,
+      methodModifierFast: 1.35,
+      methodModifierSlow: 1.20
+    }))
+    const ey = curve[curve.length - 1].yield
+    expect(ey).toBeGreaterThanOrEqual(BASELINE_AP_EY * 0.995)
+    expect(ey).toBeLessThanOrEqual(BASELINE_AP_EY * 1.005)
+  })
+
+  it('Cold Brew: fines-on EY is within 0.5% of baseline (requires recalibrated modifiers)', () => {
+    const BASELINE_CB_EY = 15.084720503327802
+    const curve = computePiecewiseCurve(makeParams({
+      pourSchedule: [{ startTime: 0, waterGrams: 800, temperature: 20 }],
+      coffeeGrams: 80,
+      grindSize: 1000,
+      maxTime: 43200,
+      finesFraction: 0.15,
+      methodModifierFast: 0.90,
+      methodModifierSlow: 0.45
+    }))
+    const ey = curve[curve.length - 1].yield
+    expect(ey).toBeGreaterThanOrEqual(BASELINE_CB_EY * 0.995)
+    expect(ey).toBeLessThanOrEqual(BASELINE_CB_EY * 1.005)
+  })
+
+  it('Cold Brew: slow-phase is dominant (EY increases by >0.5% between t=0 and t=12h)', () => {
+    const curve = computePiecewiseCurve(makeParams({
+      pourSchedule: [{ startTime: 0, waterGrams: 800, temperature: 20 }],
+      coffeeGrams: 80,
+      grindSize: 1000,
+      maxTime: 43200,
+      globalTemp: 20,
+      finesFraction: 0.15,
+      methodModifierFast: 0.90,
+      methodModifierSlow: 0.45
+    }))
+    const earlyEY = curve[1].yield
+    const finalEY = curve[curve.length - 1].yield
+    expect(finalEY - earlyEY).toBeGreaterThan(0.5)
+  })
+
+  it('V60 reference: Hoffmann recipe stays in 19–22% EY (regression guard)', () => {
+    const curve = computePiecewiseCurve(makeParams({
+      twoPhaseEnabled: true,
+      grindSize: 500,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 60, temperature: 93, isBloom: true },
+        { startTime: 45, waterGrams: 240, temperature: 93 },
+        { startTime: 75, waterGrams: 200, temperature: 93 }
+      ],
+      coffeeGrams: 30,
+      maxTime: 210,
+      numPoints: 211
+    }))
+    const finalEY = curve[curve.length - 1].yield
+    expect(finalEY).toBeGreaterThanOrEqual(19)
+    expect(finalEY).toBeLessThanOrEqual(22)
+  })
+})
+
 describe('Two-Phase Extraction Kinetics', () => {
   it('φ_s at reference grind (600μm) equals PHI_SURFACE_REF (0.30)', () => {
     expect(computeSurfaceFraction(600)).toBeCloseTo(PHI_SURFACE_REF, 10)
