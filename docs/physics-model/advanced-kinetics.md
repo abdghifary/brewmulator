@@ -1,6 +1,6 @@
 # Advanced Kinetics
 
-Real coffee extraction happens in two distinct phases and is heavily influenced by the distribution of particle sizes. Brewmulator models these complexities for V60 pour-over brewing.
+Real coffee extraction happens in two distinct phases and is heavily influenced by the distribution of particle sizes. Brewmulator models these complexities for all five brew methods.
 
 ## Two-phase Extraction (Surface Wash + Diffusion)
 
@@ -129,5 +129,19 @@ The fines fraction is controlled by grinder quality. Better grinders produce few
 | Blade grinder | 30% to 40% |
 
 In the simulator, the Grinder Quality slider maps directly to the `finesFraction` variable.
+
+### Per-Method Validity
+
+The d₃₂ model is physically applicable to all five brew methods. Fines increase the effective surface area of the coffee bed regardless of brew method. The table below summarises how the d₃₂ shift manifests differently across methods.
+
+| Method | Grind Range | d₃₂ at φ=0.15 | EY Impact |
+| :--- | :--- | :--- | :--- |
+| V60 | 300–1000μm | ~390μm at 800μm | Moderate; calibration reference |
+| French Press | 600–1200μm | ~450μm at 1000μm | Significant; coarse grind amplifies shift |
+| Espresso | 150–400μm | ~204μm at 250μm | Small; fines shift is ≈15% at fine espresso grind |
+| AeroPress | 400–900μm | ~370μm at 700μm | Moderate; similar to V60 range |
+| Cold Brew | 800–1500μm | ~520μm at 1000μm | Moderate; suppressed by cold temperature |
+
+The d₃₂ formula weights fine particles heavily because they dominate surface area. At espresso grind sizes the coarse-fraction diameter is already close to the fines bin (100μm), so the harmonic mean shifts less dramatically than at coarser settings.
 
 See [Implementation Notes](./implementation-notes.md) for details on how these models are integrated. Full citations are available in [References](./references.md).

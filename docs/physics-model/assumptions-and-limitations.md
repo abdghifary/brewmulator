@@ -4,7 +4,7 @@ The Brewmulator physics engine uses a simplified model. You should understand th
 
 ## Grind Size Model
 
-- **Mean particle diameter**: Grind size represents a single average diameter in microns (μm). While the V60 model uses the Sauter mean $d_{32}$ to account for fines, other methods do not.
+- **Mean particle diameter**: Grind size represents a single average diameter in microns (μm). All five brew methods use the Sauter mean $d_{32}$ to account for fines.
 - **Inverse-square relationship**: The extraction rate scales with `(600/grind)²`, where 600μm is the reference "medium" grind. This models the surface-area-to-volume ratio of ideal spheres.
 - **No fines migration**: In real brewing, small particles can migrate and clog the filter bed. This increases contact time but is not modeled here.
 - **No bed compaction**: The model assumes uniform contact with all particles and ignores the effects of the bed compacting under the weight of water.
@@ -25,9 +25,11 @@ V60 recipe templates use grind sizes calibrated to produce realistic yields with
 
 ## Two-Phase Kinetics Model
 
-- **V60 only**: Two-phase extraction is currently limited to V60 recipes with a pour schedule. Other methods use the legacy single-phase model.
+- **All methods**: Two-phase extraction is active for all five brew methods. Non-V60 methods use a synthetic single-pour schedule (see [Per-Method Behavior](./per-method-behavior.md)).
 - **Derived fraction**: The surface solubles fraction $\phi_s$ is auto-derived from the grind size. Bean hardness and roast level effects on cell breakage are not yet modeled.
 - **Approximated energies**: The activation energies for the fast and slow phases are empirical approximations ($E_{A,fast} = 25,000$ J/mol and $E_A = 50,000$ J/mol). Exact values vary by coffee variety and roast profile.
+- **Espresso hydraulics**: The d₃₂ fines model captures surface-area effects but does not model the hydraulic resistance increase from fines packing, which reduces flow rate and extends contact time in real espresso extraction.
+- **Cold brew particle migration**: In cold brew, fines can migrate through the coarse bed and settle at the bottom. This is not modelled; all particles are assumed uniformly suspended.
 
 ## What This Means for Users
 
