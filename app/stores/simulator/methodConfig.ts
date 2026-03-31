@@ -52,7 +52,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     sweetSpot: { min: 18, max: 22 },
     drainBuffer: 45,
     supportsPourSchedule: false,
-    supportsFineFraction: false,
+    supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: immersion restricts the surface-wash phase via a
@@ -73,7 +73,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     sweetSpot: { min: 17, max: 23 },
     drainBuffer: 45,
     supportsPourSchedule: false,
-    supportsFineFraction: false,
+    supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     methodModifierFast: 12.0,
@@ -91,7 +91,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     sweetSpot: { min: 18, max: 22 },
     drainBuffer: 45,
     supportsPourSchedule: false,
-    supportsFineFraction: false,
+    supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: gentle pressure and agitation make AeroPress a bit
@@ -111,7 +111,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     sweetSpot: { min: 16, max: 20 },
     drainBuffer: 45,
     supportsPourSchedule: false,
-    supportsFineFraction: false,
+    supportsFineFraction: true,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: cold, static immersion suppresses both wash and
