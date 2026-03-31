@@ -25,9 +25,7 @@
       </p>
     </UFormField>
 
-    <UFormField
-      v-if="getMethodConfig(store.recipe.method).supportsFineFraction"
-    >
+    <UFormField>
       <template #label>
         <span>Grinder Quality: <span class="font-mono">{{ grinderQualityLabel }}</span></span>
       </template>
@@ -116,9 +114,7 @@ watch(selectedGrinderId, () => {
   store.recipe.grindSize = Math.max(store.grindMin, Math.min(store.grindMax, snapped))
 
   // Set grinder quality (finesFraction) to this grinder's default
-  if (getMethodConfig(store.recipe.method).supportsFineFraction) {
-    store.recipe.finesFraction = selectedGrinder.value.defaultFinesFraction
-  }
+  store.recipe.finesFraction = selectedGrinder.value.defaultFinesFraction
 })
 
 let grindInputTimeout: ReturnType<typeof setTimeout> | null = null

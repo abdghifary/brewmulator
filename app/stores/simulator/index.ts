@@ -62,9 +62,7 @@ export const useSimulatorStore = defineStore('simulator', () => {
       numPoints: 101,
       wasmModule: wasmModule.value,
       globalTemp: recipe.value.temperature,
-      finesFraction: config.supportsFineFraction
-        ? clampFinesFraction(recipe.value.finesFraction ?? DEFAULT_FINES_FRACTION)
-        : undefined,
+      finesFraction: clampFinesFraction(recipe.value.finesFraction ?? DEFAULT_FINES_FRACTION),
       twoPhaseEnabled: true,
       methodModifierFast: config.methodModifierFast,
       methodModifierSlow: config.methodModifierSlow
@@ -104,7 +102,7 @@ export const useSimulatorStore = defineStore('simulator', () => {
       brewTime: preset.brewTime,
       coffeeGrams: preset.coffeeGrams,
       waterGrams: preset.waterGrams,
-      finesFraction: newMethod === 'v60' ? recipe.value.finesFraction : undefined
+      finesFraction: recipe.value.finesFraction
     }
     // Deep watcher on recipe handles recomputation automatically
   }
