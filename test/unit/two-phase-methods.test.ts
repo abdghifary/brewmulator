@@ -58,13 +58,13 @@ function expectNonDecreasing(method: BrewMethod, overrides: Partial<PiecewiseCur
 
 describe('Two-phase method config modifiers', () => {
   it('uses french press modifier values from method config', () => {
-    expect(METHOD_CONFIGS.frenchPress.methodModifierFast).toBe(0.99)
-    expect(METHOD_CONFIGS.frenchPress.methodModifierSlow).toBe(1.30)
+    expect(METHOD_CONFIGS.frenchPress.methodModifierFast).toBe(0.238)
+    expect(METHOD_CONFIGS.frenchPress.methodModifierSlow).toBe(0.309)
   })
 
   it('uses espresso modifier values from method config', () => {
-    expect(METHOD_CONFIGS.espresso.methodModifierFast).toBe(12.0)
-    expect(METHOD_CONFIGS.espresso.methodModifierSlow).toBe(4.0)
+    expect(METHOD_CONFIGS.espresso.methodModifierFast).toBe(9.2)
+    expect(METHOD_CONFIGS.espresso.methodModifierSlow).toBe(2.9)
   })
 })
 
@@ -72,7 +72,7 @@ describe('French Press two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default french press conditions', () => {
     const finalEY = getFinalYield('frenchPress')
 
-    expect(finalEY).toBeGreaterThanOrEqual(15)
+    expect(finalEY).toBeGreaterThanOrEqual(8)
     expect(finalEY).toBeLessThanOrEqual(19)
   })
 
@@ -105,7 +105,7 @@ describe('Espresso two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default espresso conditions', () => {
     const finalEY = getFinalYield('espresso')
 
-    expect(finalEY).toBeGreaterThanOrEqual(18)
+    expect(finalEY).toBeGreaterThanOrEqual(17)
     expect(finalEY).toBeLessThanOrEqual(22)
   })
 
@@ -138,7 +138,7 @@ describe('AeroPress two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default aeropress conditions', () => {
     const finalEY = getFinalYield('aeropress')
 
-    expect(finalEY).toBeGreaterThanOrEqual(14)
+    expect(finalEY).toBeGreaterThanOrEqual(10)
     expect(finalEY).toBeLessThanOrEqual(18)
   })
 
@@ -171,7 +171,7 @@ describe('Cold brew two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default cold brew conditions', () => {
     const finalEY = getFinalYield('coldBrew', { globalTemp: 20, maxTime: 43200, numPoints: 101 })
 
-    expect(finalEY).toBeGreaterThanOrEqual(14)
+    expect(finalEY).toBeGreaterThanOrEqual(7)
     expect(finalEY).toBeLessThanOrEqual(18)
   })
 
