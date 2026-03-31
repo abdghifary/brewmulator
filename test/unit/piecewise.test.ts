@@ -336,9 +336,9 @@ describe('Universal Fines — Non-V60 Methods', () => {
 
   it('higher finesFraction monotonically increases yield across methods', () => {
     const configs = [
-      { grindSize: 800, maxTime: 240, globalTemp: 93, methodModifierFast: 0.99, methodModifierSlow: 1.30 },  // FP
-      { grindSize: 250, maxTime: 25, globalTemp: 93, methodModifierFast: 12.0, methodModifierSlow: 4.0 },    // ESP
-      { grindSize: 600, maxTime: 120, globalTemp: 85, methodModifierFast: 1.35, methodModifierSlow: 1.20 },  // AP
+      { grindSize: 800, maxTime: 240, globalTemp: 93, methodModifierFast: 0.99, methodModifierSlow: 1.30 }, // FP
+      { grindSize: 250, maxTime: 25, globalTemp: 93, methodModifierFast: 12.0, methodModifierSlow: 4.0 }, // ESP
+      { grindSize: 600, maxTime: 120, globalTemp: 85, methodModifierFast: 1.35, methodModifierSlow: 1.20 }, // AP
       { grindSize: 1000, maxTime: 43200, globalTemp: 20, methodModifierFast: 0.90, methodModifierSlow: 0.45 } // CB
     ]
     for (const cfg of configs) {
