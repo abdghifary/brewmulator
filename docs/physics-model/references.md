@@ -23,6 +23,7 @@ This page centralizes the scientific literature used to develop the Brewmulator 
 
 - **Cameron, M. I. et al.** (2020). Systematically Improving Espresso: Insights from Mathematical Modeling and Experiment. *Matter*, 2(3), 631–648. DOI: [10.1016/j.matt.2019.12.019](https://doi.org/10.1016/j.matt.2019.12.019)
 - **Gagné, J.** (2021). *The Physics of Filter Coffee*. Scott's Digital Alchemy. ISBN: 978-0578246086
+- **Castañeda-Rodríguez, S. et al.** (2020). Effect of the grinding conditions on the particle size distribution of coffee. *Journal of Food Engineering*, 272, 109783. DOI: [10.1016/j.jfoodeng.2019.109783](https://doi.org/10.1016/j.jfoodeng.2019.109783)
 - **Gagné, J.** (2023). What I Learned from Analyzing 300 Particle Size Distributions for 24 Espresso Grinders. *Coffee ad Astra*.
 - **Smrke, S. et al.** (2024). The role of fines in espresso extraction dynamics. *Scientific Reports*, 14, Article 5612. DOI: [10.1038/s41598-024-55831-x](https://doi.org/10.1038/s41598-024-55831-x)
 - **Vaca Guerra, S. et al.** (2023). Influence of particle size distribution on espresso extraction via packed bed compression. *Journal of Food Engineering*, 340, 111301. DOI: [10.1016/j.jfoodeng.2022.111301](https://doi.org/10.1016/j.jfoodeng.2022.111301)

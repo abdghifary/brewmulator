@@ -18,10 +18,10 @@ Each method's extraction behavior is controlled by two multipliers in the Method
 | Method | `methodModifierFast` | `methodModifierSlow` | Physical Rationale |
 |--------|---------------------|---------------------|-------------------|
 | V60 | 1.0 | 1.0 | Identity (reference calibration) |
-| French Press | 0.99 | 1.30 | Stagnant boundary layer slows surface wash; longer immersion extends slow Fickian diffusion |
-| Espresso | 12.0 | 4.0 | Pressure-driven convective boundary transfer greatly exceeds diffusion; fast phase dominates |
-| AeroPress | 1.35 | 1.20 | Gentle pressure and agitation moderately accelerate both phases |
-| Cold Brew | 0.90 | 0.45 | Cold static immersion; Arrhenius already suppresses rates at 20°C; slow phase aggressively suppressed to model diffusion-dominant regime |
+| French Press | 0.238 | 0.309 | Stagnant boundary layer suppresses surface wash; longer immersion extends slow Fickian diffusion; recalibrated for φ=0.15 fines |
+| Espresso | 9.2 | 2.9 | Pressure-driven convective boundary transfer greatly exceeds diffusion; fast phase dominates; recalibrated for φ=0.15 fines |
+| AeroPress | 0.4395 | 0.3865 | Gentle pressure and agitation moderately accelerate both phases; recalibrated for φ=0.15 fines |
+| Cold Brew | 0.161 | 0.081 | Cold static immersion; Arrhenius already suppresses rates at 20°C; slow phase aggressively suppressed; recalibrated for φ=0.15 fines |
 
 These multipliers apply inside the ODE loop: `k_fast_eff = k_fast_wasm × methodModifierFast` and `k_slow_eff = k_slow_wasm × methodModifierSlow`.
 
@@ -29,10 +29,10 @@ These multipliers apply inside the ODE loop: `k_fast_eff = k_fast_wasm × method
 
 The calibrated values satisfy these physical constraints:
 
-- **French Press**: `methodModifierFast(0.99) < 1.0` — stagnant boundary layer suppresses surface wash
-- **Espresso**: `methodModifierFast(12.0) > methodModifierSlow(4.0)` — pressure drives convective transfer faster than diffusion
-- **Cold Brew**: both `< 1.0` (fast=0.90, slow=0.45) — cold static immersion suppresses all rates
-- **AeroPress**: both in `[0.8, 1.5]` (fast=1.35, slow=1.20) — moderate boost from gentle pressure
+- **French Press**: both `< 1.0` (fast=0.238, slow=0.309) — stagnant boundary layer suppresses both phases
+- **Espresso**: `methodModifierFast(9.2) > methodModifierSlow(2.9)` — pressure drives convective transfer faster than diffusion
+- **Cold Brew**: both `< 1.0` (fast=0.161, slow=0.081) — cold static immersion suppresses all rates
+- **AeroPress**: both in `[0.3, 0.5]` (fast=0.4395, slow=0.3865) — moderate suppression after fines recalibration
 
 ## WASM Modifier Neutralization
 
@@ -60,6 +60,14 @@ No `temperature` field is set on synthetic pours. This is intentional — see Co
 `clampPourStep()` enforces an 80°C minimum temperature on pour steps — a guard designed for the V60 pour schedule UI where users enter temperatures manually. Synthetic pours must bypass this floor for cold brew (typically 20°C).
 
 By omitting `temperature` from synthetic pours, `computePiecewiseCurve()` falls back to `globalTemp` for each step (line: `lastPour.temperature ?? globalTemp`). The `recipe.temperature` field is passed as `globalTemp` when building the params, so cold brew's 20°C is used directly without 80°C clamping.
+
+## Universal Bimodal PSD
+
+All five brew methods now use the Sauter mean diameter d₃₂ (`finesFraction`) to model the effect of fines on extraction rate. The `finesFraction` slider is visible and active for every method in the UI. When `finesFraction > 0`, `computeEffectiveGrindSize()` calculates the harmonic mean:
+
+$$d_{eff} = d_{32} = \left(\frac{\varphi}{d_{fines}} + \frac{1-\varphi}{d_{main}}\right)^{-1}$$
+
+This reduces the effective grind size, increasing both $k_{fast}$ and $k_{slow}$ proportionally. The per-method rate modifiers above were recalibrated so that the default EY is preserved at `finesFraction=0.15` (the reference point). See [Advanced Kinetics — Per-Method Validity](./advanced-kinetics.md#per-method-validity) for a table of d₃₂ values across methods.
 
 ## References
 
