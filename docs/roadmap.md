@@ -14,7 +14,7 @@ The current implementation includes the following features:
 - Equilibrium yield: $Y_{eq} = E_{max} / (1 + \alpha / R)$.
 - Arrhenius temperature dependence with grind, roast, and method modifiers.
 - V60 piecewise multi-pour model with thermal decay and CO₂ bloom inhibition.
-- Bimodal PSD via Sauter mean $d_{32}$, currently for V60 only.
+- Bimodal PSD via Sauter mean $d_{32}$, universal across all five brew methods.
 - Support for five brew methods: V60, French Press, Espresso, AeroPress, and Cold Brew.
 
 ## Phase 0: Two-Phase Kinetics ✅
@@ -28,7 +28,7 @@ Two-phase extraction model (fast surface washing + slow Fickian diffusion) based
 - WASM: `calculateFastRateConstant()` with $E_{A,fast} = 25$ kJ/mol (vs 50 kJ/mol for diffusion), linear grind scaling ($1/d$ vs $1/d^2$), $A_{fast} = 500$, $A$ recalibrated to 65,000.
 - Piecewise engine: Two independent extraction pools (`eFastPrev`, `eSlowPrev`) carrying forward across pour boundaries.
 - Surface fraction auto-derivation: $\varphi_s = \varphi_{s,ref} \times (d_{ref} / d_{grind})$, clamped [0, 1]. Reference: 0.30 at 600μm.
-- Gating: `supportsTwoPhase` flag in `MethodConfig`, enabled for V60 only.
+- Gating: \`supportsTwoPhase\` flag in \`MethodConfig\`, enabled for all five brew methods (Phase 1.1).
 
 ### Formulas
 
@@ -54,9 +54,9 @@ Currently gated to V60. We will enable `supportsTwoPhase` universally and wire t
 - Complexity: Medium
 - Impact: High
 
-### 1.2 Extend Bimodal PSD to All Methods
+### 1.2 Extend Bimodal PSD to All Methods ✅
 
-Currently V60 only. We will enable `supportsFineFraction` universally. Fines affect extraction surface area in all methods. Hydraulic effects like bed clogging are method-specific and belong in Phase 3.
+**Status: Merged into `feat/extend-bimodal-psd`.** Enabled `supportsFineFraction` for all five brew methods. The d₃₂ Sauter mean effective grind size now applies universally. Per-method rate modifiers were recalibrated so that default EY is preserved at φ=0.15. Hydraulic effects like bed clogging remain future work (Phase 3).
 
 - Complexity: Low
 - Impact: Medium
