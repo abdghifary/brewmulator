@@ -60,14 +60,16 @@ describe('MethodConfig', () => {
     }
   })
 
-  it('all extension points have safe defaults', () => {
+  it('all methods support fines fraction (universal bimodal PSD)', () => {
     for (const method of ALL_METHODS) {
       const config = METHOD_CONFIGS[method]
-      if (method === 'v60') {
-        expect(config.supportsFineFraction).toBe(true)
-      } else {
-        expect(config.supportsFineFraction).toBe(false)
-      }
+      expect(config.supportsFineFraction).toBe(true)
+    }
+  })
+
+  it('other extension points have safe defaults', () => {
+    for (const method of ALL_METHODS) {
+      const config = METHOD_CONFIGS[method]
       expect(config.percolationMultiplier).toBe(1.0)
       expect(config.supportsDripperGeometry).toBe(false)
     }

@@ -269,6 +269,86 @@ describe('Effective Grind Size (Sauter Mean d₃₂)', () => {
   })
 })
 
+describe('Universal Fines — Non-V60 Methods', () => {
+  it('French Press: finesFraction > 0 produces higher yield than φ=0', () => {
+    const fpConfig = { grindSize: 800, maxTime: 240, globalTemp: 93 }
+    const withFines = computePiecewiseCurve(makeParams({
+      ...fpConfig,
+      finesFraction: 0.15,
+      methodModifierFast: 0.99, methodModifierSlow: 1.30
+    }))
+    const withoutFines = computePiecewiseCurve(makeParams({
+      ...fpConfig,
+      finesFraction: undefined,
+      methodModifierFast: 0.99, methodModifierSlow: 1.30
+    }))
+    expect(withFines[withFines.length - 1].yield)
+      .toBeGreaterThan(withoutFines[withoutFines.length - 1].yield)
+  })
+
+  it('Espresso: finesFraction > 0 produces higher yield than φ=0', () => {
+    const espConfig = { grindSize: 250, maxTime: 25, globalTemp: 93 }
+    const withFines = computePiecewiseCurve(makeParams({
+      ...espConfig,
+      finesFraction: 0.15,
+      methodModifierFast: 12.0, methodModifierSlow: 4.0
+    }))
+    const withoutFines = computePiecewiseCurve(makeParams({
+      ...espConfig,
+      finesFraction: undefined,
+      methodModifierFast: 12.0, methodModifierSlow: 4.0
+    }))
+    expect(withFines[withFines.length - 1].yield)
+      .toBeGreaterThan(withoutFines[withoutFines.length - 1].yield)
+  })
+
+  it('Cold Brew: finesFraction > 0 produces higher yield than φ=0', () => {
+    const cbConfig = { grindSize: 1000, maxTime: 43200, globalTemp: 20 }
+    const withFines = computePiecewiseCurve(makeParams({
+      ...cbConfig,
+      finesFraction: 0.15,
+      methodModifierFast: 0.90, methodModifierSlow: 0.45
+    }))
+    const withoutFines = computePiecewiseCurve(makeParams({
+      ...cbConfig,
+      finesFraction: undefined,
+      methodModifierFast: 0.90, methodModifierSlow: 0.45
+    }))
+    expect(withFines[withFines.length - 1].yield)
+      .toBeGreaterThan(withoutFines[withoutFines.length - 1].yield)
+  })
+
+  it('AeroPress: finesFraction > 0 produces higher yield than φ=0', () => {
+    const apConfig = { grindSize: 600, maxTime: 120, globalTemp: 85 }
+    const withFines = computePiecewiseCurve(makeParams({
+      ...apConfig,
+      finesFraction: 0.15,
+      methodModifierFast: 1.35, methodModifierSlow: 1.20
+    }))
+    const withoutFines = computePiecewiseCurve(makeParams({
+      ...apConfig,
+      finesFraction: undefined,
+      methodModifierFast: 1.35, methodModifierSlow: 1.20
+    }))
+    expect(withFines[withFines.length - 1].yield)
+      .toBeGreaterThan(withoutFines[withoutFines.length - 1].yield)
+  })
+
+  it('higher finesFraction monotonically increases yield across methods', () => {
+    const configs = [
+      { grindSize: 800, maxTime: 240, globalTemp: 93, methodModifierFast: 0.99, methodModifierSlow: 1.30 },  // FP
+      { grindSize: 250, maxTime: 25, globalTemp: 93, methodModifierFast: 12.0, methodModifierSlow: 4.0 },    // ESP
+      { grindSize: 600, maxTime: 120, globalTemp: 85, methodModifierFast: 1.35, methodModifierSlow: 1.20 },  // AP
+      { grindSize: 1000, maxTime: 43200, globalTemp: 20, methodModifierFast: 0.90, methodModifierSlow: 0.45 } // CB
+    ]
+    for (const cfg of configs) {
+      const low = computePiecewiseCurve(makeParams({ ...cfg, finesFraction: 0.10 }))
+      const high = computePiecewiseCurve(makeParams({ ...cfg, finesFraction: 0.25 }))
+      expect(high[high.length - 1].yield).toBeGreaterThan(low[low.length - 1].yield)
+    }
+  })
+})
+
 describe('Two-Phase Extraction Kinetics', () => {
   it('φ_s at reference grind (600μm) equals PHI_SURFACE_REF (0.30)', () => {
     expect(computeSurfaceFraction(600)).toBeCloseTo(PHI_SURFACE_REF, 10)
