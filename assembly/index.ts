@@ -95,26 +95,29 @@ export function calculateFastRateConstant(
  * @returns E_max in percentage units
  */
 export function getEMax(roast: f64): f64 {
-  const r0: f64 = 0.8; const e0: f64 = 28.5;
-  const r1: f64 = 1.0; const e1: f64 = 28.0;
-  const r2: f64 = 1.2; const e2: f64 = 25.0;
-  
-  let result: f64;
+  const r0: f64 = 0.8
+  const e0: f64 = 28.5
+  const r1: f64 = 1.0
+  const e1: f64 = 28.0
+  const r2: f64 = 1.2
+  const e2: f64 = 25.0
+
+  let result: f64
   if (roast <= r0) {
-    result = e0;
+    result = e0
   } else if (roast <= r1) {
-    const t: f64 = (roast - r0) / (r1 - r0);
-    result = e0 + t * (e1 - e0);
+    const t: f64 = (roast - r0) / (r1 - r0)
+    result = e0 + t * (e1 - e0)
   } else if (roast <= r2) {
-    const t: f64 = (roast - r1) / (r2 - r1);
-    result = e1 + t * (e2 - e1);
+    const t: f64 = (roast - r1) / (r2 - r1)
+    result = e1 + t * (e2 - e1)
   } else {
-    result = e2;
+    result = e2
   }
-  
-  if (result < 20.0) result = 20.0;
-  if (result > 35.0) result = 35.0;
-  return result;
+
+  if (result < 20.0) result = 20.0
+  if (result > 35.0) result = 35.0
+  return result
 }
 
 /**
