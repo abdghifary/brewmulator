@@ -44,7 +44,7 @@ $$E(t) = E_{eq} - (E_{eq} - E_{start}) \cdot e^{-k_{obs} \cdot \Delta t}$$
 
 where:
 - $E_{start}$ is the yield carried forward from the end of the previous segment.
-- $E_{eq} = \frac{E_{max}}{1 + \alpha / R}$ is the new equilibrium yield after water ratio $R$ changes.
+- $E_{eq} = \frac{E_{max}}{1 + \alpha / R}$ is the new equilibrium yield after water ratio $R$ changes ($E_{max}$ varies by roast level; see [Roast-Dependent E_max](../research/roast-dependent-emax.md)).
 - $k_{obs} = k \cdot (1 + \alpha / R)$ is the observed rate constant.
 - $k$ is obtained from the WASM engine based on the current slurry temperature.
 - $\Delta t = t - t_{pour}$ is the time elapsed since the last pour.

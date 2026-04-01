@@ -28,6 +28,7 @@ The Simulator Store acts as the **mandatory bridge** between the Vue frontend an
 | Task | Symbol | File |
 |------|--------|------|
 | **WASM Loading** | `initialize()` | `index.ts` |
+| **WASM Interface** | `getEMax(roast)` | `index.ts`, `getEMax(roast: number): number` is available on the WasmModule interface and replaces direct `E_MAX.value` reads in `usePiecewiseExtraction.ts`. |
 | **Physics Loop** | `computeCurve()` | `index.ts` |
 | **State Definition** | `BrewRecipe` | `types.ts` |
 | **Presets** | `setPreset()` | `index.ts` |

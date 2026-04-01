@@ -71,7 +71,9 @@ In concentrated brews like espresso (1:2) or Moka pot (1:10), the $\alpha/ratio$
 | $A$ | $5 \times 10^4$ | Pre-exponential factor |
 | $E_A$ | $50,000\,\text{J/mol}$ | Activation energy |
 | $R$ | $8.314\,\text{J/(mol·K)}$ | Gas constant |
-| $E_{max}$ | $28\%$ | Theoretical maximum extraction yield |
+| $E_{max}$ | $28\%$ | Theoretical maximum extraction yield (28% for medium roast; `getEMax(roast)` for other roast levels) |
 | $\alpha$ | $1.1$ | Solubility coefficient (partition coefficient) |
+
+*For details on how maximum yield varies with coffee development, see [Roast-Dependent E_max](../research/roast-dependent-emax.md).*
 
 See [Advanced Kinetics](./advanced-kinetics.md) for bimodal particle distribution and two-phase modeling.

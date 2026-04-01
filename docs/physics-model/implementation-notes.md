@@ -48,4 +48,4 @@ The surface solubles fraction $\phi_s$ is derived from the raw grind size settin
 
 ## WebAssembly (WASM) Scope
 
-The WebAssembly (WASM) module handles the computationally intensive rate constant calculations and basic extraction formulas. The TypeScript layer manages the state of the pour schedule, thermal decay, and the summation of piecewise segments.
+The WebAssembly (WASM) module handles the computationally intensive rate constant calculations, basic extraction formulas, and the roast-dependent extraction maximum (`getEMax(roast: f64): f64`). The TypeScript layer manages the state of the pour schedule, thermal decay, and the summation of piecewise segments.

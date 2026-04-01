@@ -8,7 +8,7 @@ This documentation is organized into focused sections covering the various aspec
 
 Brewmulator has transitioned from a simplified "Infinite Sink" model to a more realistic "Saturation-Aware" model.
 
-- **The Old Model (Infinite Sink)**: Extraction was treated as a one-way process. Water never got "full," so given enough time, any brew would approach the theoretical maximum extraction ($E_{max} \approx 28\%$), regardless of the brew ratio.
+- **The Old Model (Infinite Sink)**: Extraction was treated as a one-way process. Water never got "full," so given enough time, any brew would approach the theoretical maximum extraction ($E_{max} \approx 28\%$), regardless of the brew ratio. (28% for medium roast; varies by roast level — see [Roast-Dependent E_max](research/roast-dependent-emax.md))
 - **The New Model (Reversible)**: Based on the **Spiro and Selwood** pseudo-first order model and the **Nernst-Brunner** equation, this model recognizes that extraction is a diffusion process driven by the concentration gradient. As water becomes saturated, the "driving force" for extraction decreases, and the system reaches an equilibrium yield determined by the brew ratio.
 
 ## Documentation Sections

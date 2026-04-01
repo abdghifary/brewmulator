@@ -17,11 +17,11 @@ High-performance AssemblyScript physics engine implementing coffee extraction ki
 ## WHERE TO LOOK
 | Feature | Implementation | Location |
 |---------|----------------|----------|
-| **Kinetics** | Arrhenius equation & Spiro/Selwood model | `calculateRateConstant`, `calculateExtractionYield` |
+| **Kinetics** | Arrhenius equation & Spiro/Selwood model | `calculateRateConstant`, `calculateExtractionYield`, `getEMax(roast)` |
 | **Fast Kinetics** | Surface-wash rate constant (two-phase model, E_A_FAST = 25 kJ/mol) | `calculateFastRateConstant` |
 | **Strength** | TDS (Total Dissolved Solids) calculation | `calculateTDS` |
 | **Analysis** | Extraction zone thresholds (Under/Sweet/Over) | `getExtractionZone` (Kept for backward compat; production code uses TypeScript zone classification via MethodConfig.sweetSpot) |
-| **Extraction Maximum** | `E_MAX` | `index.ts` |
+| **Extraction Maximum** | `E_MAX`, `getEMax(roast)` | `index.ts` |
 | **Solubility Coefficient** | `ALPHA` | `index.ts` |
 
 ## CALIBRATED CONSTANTS (DO NOT EDIT WITHOUT CALIBRATION)
@@ -29,6 +29,7 @@ The following constants in `index.ts` were empirically calibrated and must not b
 
 | Constant | Value | Role |
 |----------|-------|------|
+| `E_MAX` | `28.0` | Medium-roast backward-compat constant; `getEMax()` is the new roast-aware function. |
 | `A` | `65000.0` | Slow-phase ceiling (Spiro/Selwood). Upper safe bound: 66000. Breaks cold brew regression at ≥ 67000. |
 | `A_FAST` | `500.0` | Surface-wash pre-exponential factor. |
 | `E_A_FAST` | `25000 J/mol` | Activation energy for fast surface-wash phase (half of E_A). |
