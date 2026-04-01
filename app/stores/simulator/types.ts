@@ -86,6 +86,7 @@ export interface WasmModule {
     roast: number,
     method: number
   ): number
+  getEMax(roast: number): number
   readonly E_MAX: { readonly value: number }
   readonly ALPHA: { readonly value: number }
 }
