@@ -85,6 +85,39 @@ export function calculateFastRateConstant(
 }
 
 /**
+ * Returns the roast-dependent theoretical maximum extraction yield (E_max).
+ * Uses discrete lookup with linear interpolation between three calibrated anchor points:
+ *   - Light roast (0.8):  28.5% — near light-medium optimum (Splichal 2024)
+ *   - Medium roast (1.0): 28.0% — calibrated baseline (Cameron 2020)
+ *   - Dark roast (1.2):   25.0% — post-peak decline (Schenker 2000, Splichal 2024)
+ * Output is clamped to [20.0, 35.0] safety bounds.
+ * @param roast - Roast modifier (0.8=light, 1.0=medium, 1.2=dark)
+ * @returns E_max in percentage units
+ */
+export function getEMax(roast: f64): f64 {
+  const r0: f64 = 0.8; const e0: f64 = 28.5;
+  const r1: f64 = 1.0; const e1: f64 = 28.0;
+  const r2: f64 = 1.2; const e2: f64 = 25.0;
+  
+  let result: f64;
+  if (roast <= r0) {
+    result = e0;
+  } else if (roast <= r1) {
+    const t: f64 = (roast - r0) / (r1 - r0);
+    result = e0 + t * (e1 - e0);
+  } else if (roast <= r2) {
+    const t: f64 = (roast - r1) / (r2 - r1);
+    result = e1 + t * (e2 - e1);
+  } else {
+    result = e2;
+  }
+  
+  if (result < 20.0) result = 20.0;
+  if (result > 35.0) result = 35.0;
+  return result;
+}
+
+/**
  * Calculate extraction yield percentage using Reversible Kinetics (Nernst-Brunner)
  * @param time - Brew time in seconds
  * @param temp - Temperature in Celsius
@@ -107,19 +140,19 @@ export function calculateExtractionYield(
   const k = calculateRateConstant(temp, grind, roast, method)
 
   // Edge cases
-  if (coffeeGrams <= 0.0) return E_MAX
+  if (coffeeGrams <= 0.0) return getEMax(roast)
   if (waterGrams <= 0.0) return 0.0
 
   // Reversible Kinetics (Nernst-Brunner / Saturation)
   const ratio = waterGrams / coffeeGrams
   const invRatio = ALPHA / ratio
-  const yieldEq = E_MAX / (1.0 + invRatio)
+  const yieldEq = getEMax(roast) / (1.0 + invRatio)
   const kObs = k * (1.0 + invRatio)
 
   const extractionYield = yieldEq * (1.0 - Math.exp(-kObs * time))
 
   if (extractionYield < 0.0) return 0.0
-  if (extractionYield > E_MAX) return E_MAX
+  if (extractionYield > getEMax(roast)) return getEMax(roast)
 
   return extractionYield
 }

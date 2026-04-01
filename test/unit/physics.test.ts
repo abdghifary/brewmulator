@@ -108,6 +108,8 @@ describe('Physics Engine - Extraction Kinetics', () => {
       const grind = 500
       const method = 0
 
+      // At short contact times (t=180s), darker roast extracts faster (higher k from roast modifier)
+      // and can still out-yield light roast even though getEMax(1.2) < getEMax(0.8) asymptotically.
       const lightResult = wasmModule.calculateExtractionYield(time, temp, grind, 0.8, method, 288.0, 18.0)
       const darkResult = wasmModule.calculateExtractionYield(time, temp, grind, 1.2, method, 288.0, 18.0)
 
