@@ -32,3 +32,12 @@ This page centralizes the scientific literature used to develop the Brewmulator 
 
 - **Wang, X. & Lim, L.-T.** (2021). Modeling study of coffee extraction at different temperature and grind size conditions to better understand the cold and hot brewing process. *Journal of Food Process Engineering*, 44(8), e13748. DOI: [10.1111/jfpe.13748](https://doi.org/10.1111/jfpe.13748)
 - **Anderson, B. A., Singh, R. P., & Ramaswamy, H. S.** (2003). Diffusivity of CO₂ from roasted coffee. *Journal of Food Engineering*, 59(1), 63–70. DOI: [10.1016/S0260-8774(02)00432-6](https://doi.org/10.1016/S0260-8774(02)00432-6)
+
+## Roast Degree and Extraction
+
+- **Splichal, J. & Pierce, J.** (2024). Exploring the impact of roast on extraction kinetics in coffee through advanced imaging techniques. *Scientific Reports*, 14, 25219. DOI: [10.1038/s41598-024-80385-3](https://doi.org/10.1038/s41598-024-80385-3)
+- **Schenker, S.** (2000). *Investigations on the Hot Air Roasting of Coffee Beans*. ETH Zürich Doctoral Dissertation No. 13620. URL: [https://library.sweetmarias.com/wp-content/uploads/2020/08/roasting_hot_air_doctorate.pdf](https://library.sweetmarias.com/wp-content/uploads/2020/08/roasting_hot_air_doctorate.pdf)
+- **Cameron, M. I. et al.** (2020). Systematically Improving Espresso: Insights from Mathematical Modeling and Experiment. *Matter*, 2(3), 631–648. DOI: [10.1016/j.matt.2019.12.019](https://doi.org/10.1016/j.matt.2019.12.019)
+- **Dippong, T. et al.** (2022). Thermogravimetric analysis of coffee compounds. *Foods*, 11(19), 3146. DOI: [10.3390/foods11193146](https://doi.org/10.3390/foods11193146)
+- **Illy, A. & Viani, R.** (2005). *Espresso Coffee: The Science of Quality*. Elsevier Academic Press. ISBN: 0-12-370371-9
+- **Rao, S.** (2021). Solubility Matching and Blending Coffee. *Scott Rao Blog*. URL: [https://www.scottrao.com/blog/2021/3/8/solubility-matching-and-blending-coffee](https://www.scottrao.com/blog/2021/3/8/solubility-matching-and-blending-coffee)
