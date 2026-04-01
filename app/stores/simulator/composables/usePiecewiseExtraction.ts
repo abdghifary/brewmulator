@@ -111,7 +111,7 @@ export function computePiecewiseCurve(params: PiecewiseCurveParams): ExtractionP
 
     const effectiveGrindSize = computeEffectiveGrindSize(grindSize, params.finesFraction ?? 0)
 
-    const eMax = wasmModule.E_MAX.value
+    const eMax = wasmModule.getEMax(roastLevel)
     const alpha = wasmModule.ALPHA.value
     const yieldEq = eMax / (1 + alpha / ratio)
     const saturationFactor = 1 + alpha / ratio
