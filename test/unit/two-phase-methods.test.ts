@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { readFile } from 'fs/promises'
 import { join } from 'path'
 import { METHOD_CONFIGS } from '../../app/stores/simulator/methodConfig'
-import { methodToNumber, presetDefaults } from '../../app/stores/simulator/constants'
+import { methodToNumber, presetDefaults, DEFAULT_FINES_FRACTION } from '../../app/stores/simulator/constants'
 import { computePiecewiseCurve, generateSyntheticSchedule, type PiecewiseCurveParams } from '../../app/stores/simulator/composables/usePiecewiseExtraction'
 import type { BrewMethod, BrewRecipe, WasmModule } from '../../app/stores/simulator/types'
 
@@ -30,6 +30,7 @@ function makeMethodParams(method: BrewMethod, overrides: Partial<PiecewiseCurveP
     pourSchedule: generateSyntheticSchedule({ waterGrams: defaults.waterGrams, coffeeGrams: defaults.coffeeGrams } as BrewRecipe),
     coffeeGrams: defaults.coffeeGrams,
     grindSize: defaults.grindSize,
+    finesFraction: DEFAULT_FINES_FRACTION,
     roastLevel: 1.0,
     method: methodToNumber(method),
     maxTime: defaults.brewTime,
@@ -72,8 +73,8 @@ describe('French Press two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default french press conditions', () => {
     const finalEY = getFinalYield('frenchPress')
 
-    expect(finalEY).toBeGreaterThanOrEqual(8)
-    expect(finalEY).toBeLessThanOrEqual(19)
+    expect(finalEY).toBeGreaterThanOrEqual(14)
+    expect(finalEY).toBeLessThanOrEqual(17)
   })
 
   it('increases final EY when french press grind is finer', () => {
@@ -105,7 +106,7 @@ describe('Espresso two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default espresso conditions', () => {
     const finalEY = getFinalYield('espresso')
 
-    expect(finalEY).toBeGreaterThanOrEqual(17)
+    expect(finalEY).toBeGreaterThanOrEqual(19)
     expect(finalEY).toBeLessThanOrEqual(22)
   })
 
@@ -138,8 +139,8 @@ describe('AeroPress two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default aeropress conditions', () => {
     const finalEY = getFinalYield('aeropress')
 
-    expect(finalEY).toBeGreaterThanOrEqual(10)
-    expect(finalEY).toBeLessThanOrEqual(18)
+    expect(finalEY).toBeGreaterThanOrEqual(13)
+    expect(finalEY).toBeLessThanOrEqual(16)
   })
 
   it('increases final EY when aeropress grind is finer', () => {
@@ -171,8 +172,8 @@ describe('Cold brew two-phase RED coverage', () => {
   it('keeps final EY in plausible range at default cold brew conditions', () => {
     const finalEY = getFinalYield('coldBrew', { globalTemp: 20, maxTime: 43200, numPoints: 101 })
 
-    expect(finalEY).toBeGreaterThanOrEqual(7)
-    expect(finalEY).toBeLessThanOrEqual(18)
+    expect(finalEY).toBeGreaterThanOrEqual(14)
+    expect(finalEY).toBeLessThanOrEqual(17)
   })
 
   it('increases final EY when cold brew grind is finer', () => {
