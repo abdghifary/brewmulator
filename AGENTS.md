@@ -39,6 +39,7 @@ Brewmulator is a physics-based coffee extraction simulator. It combines a **Nuxt
 | `useSimulatorStore` | Store | `app/stores/simulator/index.ts` | Main state & WASM bridge |
 | `calculateExtractionYield` | Function | `assembly/index.ts` | Core physics calculation |
 | `calculateFastRateConstant` | Function | `assembly/index.ts` | Surface-wash rate constant for two-phase kinetics (E_A_FAST = 25 kJ/mol) |
+| `getEMax` | Function | `assembly/index.ts` | Roast-dependent theoretical extraction maximum (non-monotonic; light 28.5%, medium 28.0%, dark 25.0%) |
 | `ExtractionChart` | Component | `app/components/simulator/` | ApexCharts visualization |
 | `computePiecewiseCurve` | Function | `app/stores/simulator/composables/usePiecewiseExtraction.ts` | Multi-pour and synthetic-schedule extraction curve (all methods) |
 | `generateSyntheticSchedule` | Function | `app/stores/simulator/composables/usePiecewiseExtraction.ts` | Generates single-pour schedule for non-V60 methods |

@@ -21,6 +21,8 @@ Where:
 - $k_{fast,obs} = k_{fast} \cdot (1 + \alpha / ratio)$
 - $k_{slow,obs} = k_{slow} \cdot (1 + \alpha / ratio)$
 
+Note: $E_{max}$ is roast-dependent — computed by `getEMax(roast)` in the WASM engine.
+
 ### Rate Constants and Activation Energies
 
 The two rate constants follow the Arrhenius temperature dependence but differ in grind scaling, activation energy, and pre-exponential factors:
