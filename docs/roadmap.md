@@ -61,17 +61,15 @@ Currently gated to V60. We will enable `supportsTwoPhase` universally and wire t
 - Complexity: Low
 - Impact: Medium
 
-### 1.3 Roast-Dependent $E_{max}$
+### 1.3 Roast-Dependent $E_{max}$ ✅
 
-$E_{max}$ is currently hardcoded at 28%. It should vary by roast level because darker roasts have more degraded cellulose and increased solubility.
+$E_{max}$ is currently hardcoded at 28%. Research (Schenker 2000, Splichal 2024) indicates that $E_{max}$ (the thermodynamic ceiling) is non-monotonic (hump-shaped). It peaks at light-medium roast and declines for dark roasts due to compound volatilization exceeding new soluble generation.
 
-- Light roast: ~26% (denser, less developed)
-- Medium roast: ~28% (baseline)
-- Dark roast: ~30-31% (more porous, more soluble)
+- Light roast: ~28.5%
+- Medium roast: 28.0% (baseline)
+- Dark roast: ~25.0%
 
-Formula:
-$$E_{max}(roast) = 26 + 5 \times roastLevel$$
-where $roastLevel \in [0, 1]$.
+Detailed research and the piecewise linear model are documented in `docs/research/roast-dependent-emax.md`.
 
 - Complexity: Low
 - Impact: Medium
