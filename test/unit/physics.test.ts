@@ -175,6 +175,72 @@ describe('Physics Engine - Extraction Kinetics', () => {
     })
   })
 
+  describe('getEMax integration', () => {
+    it('should approach getEMax(0.8) at very long times for light roast', async () => {
+      const time = 86400
+      const temp = 93
+      const grind = 500
+      const roast = 0.8
+      const method = 0
+      const waterGrams = 288.0
+      const coffeeGrams = 18.0
+
+      const result = wasmModule.calculateExtractionYield(time, temp, grind, roast, method, waterGrams, coffeeGrams)
+      const ratio = waterGrams / coffeeGrams
+      const expectedEq = (await wasmModule.getEMax(roast)) / (1 + wasmModule.ALPHA.value / ratio)
+
+      expect(result).toBeGreaterThanOrEqual(expectedEq - 0.5)
+      expect(result).toBeLessThanOrEqual(expectedEq + 0.5)
+    })
+
+    it('should approach getEMax(1.2) at very long times for dark roast', async () => {
+      const time = 86400
+      const temp = 93
+      const grind = 500
+      const roast = 1.2
+      const method = 0
+      const waterGrams = 288.0
+      const coffeeGrams = 18.0
+
+      const result = wasmModule.calculateExtractionYield(time, temp, grind, roast, method, waterGrams, coffeeGrams)
+      const ratio = waterGrams / coffeeGrams
+      const expectedEq = (await wasmModule.getEMax(roast)) / (1 + wasmModule.ALPHA.value / ratio)
+
+      expect(result).toBeGreaterThanOrEqual(expectedEq - 0.5)
+      expect(result).toBeLessThanOrEqual(expectedEq + 0.5)
+    })
+
+    it('light roast has higher equilibrium yield than dark roast at long times', () => {
+      const time = 86400
+      const temp = 93
+      const grind = 500
+      const method = 0
+
+      const lightResult = wasmModule.calculateExtractionYield(time, temp, grind, 0.8, method, 288.0, 18.0)
+      const darkResult = wasmModule.calculateExtractionYield(time, temp, grind, 1.2, method, 288.0, 18.0)
+
+      expect(lightResult).toBeGreaterThan(darkResult)
+    })
+
+    it('medium roast equilibrium yield unchanged — regression test', async () => {
+      const time = 86400
+      const temp = 93
+      const grind = 500
+      const roast = 1.0
+      const method = 0
+      const waterGrams = 288.0
+      const coffeeGrams = 18.0
+
+      const result = wasmModule.calculateExtractionYield(time, temp, grind, roast, method, waterGrams, coffeeGrams)
+      const ratio = waterGrams / coffeeGrams
+      const expectedEq = (await wasmModule.getEMax(roast)) / (1 + wasmModule.ALPHA.value / ratio)
+
+      expect(await wasmModule.getEMax(roast)).toBeCloseTo(28.0, 5)
+      expect(result).toBeGreaterThanOrEqual(expectedEq - 0.1)
+      expect(result).toBeLessThanOrEqual(expectedEq)
+    })
+  })
+
   describe('calculateTDS', () => {
     it('should calculate TDS correctly for V60 at 20% yield', () => {
       const extractionYield = 20.0
