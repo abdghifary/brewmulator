@@ -143,6 +143,36 @@ describe('Physics Engine - Extraction Kinetics', () => {
     })
   })
 
+  describe('getEMax', () => {
+    it('should return 28.0 for medium roast (roast=1.0)', async () => {
+      expect(await wasmModule.getEMax(1.0)).toBe(28.0)
+    })
+
+    it('should return 28.5 for light roast (roast=0.8)', async () => {
+      expect(await wasmModule.getEMax(0.8)).toBeCloseTo(28.5, 5)
+    })
+
+    it('should return 25.0 for dark roast (roast=1.2)', async () => {
+      expect(await wasmModule.getEMax(1.2)).toBeCloseTo(25.0, 5)
+    })
+
+    it('light roast should have higher E_max than dark roast', async () => {
+      expect(await wasmModule.getEMax(0.8)).toBeGreaterThan(await wasmModule.getEMax(1.2))
+    })
+
+    it('should clamp extrapolation below light roast to safe bounds', async () => {
+      const v = await wasmModule.getEMax(0.5)
+      expect(v).toBeGreaterThanOrEqual(20.0)
+      expect(v).toBeLessThanOrEqual(35.0)
+    })
+
+    it('should clamp extrapolation above dark roast to safe bounds', async () => {
+      const v = await wasmModule.getEMax(1.5)
+      expect(v).toBeGreaterThanOrEqual(20.0)
+      expect(v).toBeLessThanOrEqual(35.0)
+    })
+  })
+
   describe('calculateTDS', () => {
     it('should calculate TDS correctly for V60 at 20% yield', () => {
       const extractionYield = 20.0
