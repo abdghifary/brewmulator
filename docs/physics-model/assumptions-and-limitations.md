@@ -37,4 +37,4 @@ The simulator is best used to understand **relative** effects. You can see how a
 
 ## Roast-Dependent Extraction Maximum
 
-$E_{max}$ uses a 3-point discrete lookup (light `roast=0.8`, medium `roast=1.0`, dark `roast=1.2`) with linear interpolation between anchors. Finer roast gradations (light-medium, medium-dark) are not yet modeled. The model uses mass-loss-correlated solubility data from Splichal (2024) and Schenker (2000); origin and variety effects are not captured. See [Roast-Dependent E_max Research](../research/roast-dependent-emax.md).
+$E_{max}$ uses a 3-point discrete lookup (light `roast=0.8`, medium `roast=1.0`, dark `roast=1.2`) with linear interpolation between anchors. Finer roast gradations (light-medium, medium-dark) are not yet modeled. The model uses mass-loss-correlated solubility data from Lindsey et al. (2024) and Schenker (2000); origin and variety effects are not captured. See [Roast-Dependent E_max Research](../research/roast-dependent-emax.md).

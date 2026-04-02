@@ -63,7 +63,7 @@ Currently gated to V60. We will enable `supportsTwoPhase` universally and wire t
 
 ### 1.3 Roast-Dependent $E_{max}$ ✅
 
-$E_{max}$ is currently hardcoded at 28%. Research (Schenker 2000, Splichal 2024) indicates that $E_{max}$ (the thermodynamic ceiling) is non-monotonic (hump-shaped). It peaks at light-medium roast and declines for dark roasts due to compound volatilization exceeding new soluble generation.
+$E_{max}$ is currently hardcoded at 28%. Research (Schenker 2000, Lindsey et al. 2024) indicates that $E_{max}$ (the thermodynamic ceiling) is non-monotonic (hump-shaped). It peaks at light-medium roast and declines for dark roasts due to compound volatilization exceeding new soluble generation.
 
 - Light roast: ~28.5%
 - Medium roast: 28.0% (baseline)
