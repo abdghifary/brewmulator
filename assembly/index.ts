@@ -87,9 +87,9 @@ export function calculateFastRateConstant(
 /**
  * Returns the roast-dependent theoretical maximum extraction yield (E_max).
  * Uses discrete lookup with linear interpolation between three calibrated anchor points:
- *   - Light roast (0.8):  28.5% — near light-medium optimum (Splichal 2024)
+ *   - Light roast (0.8):  28.5% — near light-medium optimum (Lindsey et al. 2024)
  *   - Medium roast (1.0): 28.0% — calibrated baseline (Cameron 2020)
- *   - Dark roast (1.2):   25.0% — post-peak decline (Schenker 2000, Splichal 2024)
+ *   - Dark roast (1.2):   25.0% — post-peak decline (Schenker 2000, Lindsey et al. 2024)
  * Output is clamped to [20.0, 35.0] safety bounds.
  * @param roast - Roast modifier (0.8=light, 1.0=medium, 1.2=dark)
  * @returns E_max in percentage units
