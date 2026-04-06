@@ -34,6 +34,9 @@ A centralized list of the scientific literature and research papers used to cali
 ### 7. [Per-Method Behavior](./physics-model/per-method-behavior.md)
 Unified two-phase dispatch across all 5 brew methods. Covers per-method rate modifiers (`methodModifierFast`/`methodModifierSlow`), WASM modifier neutralization, synthetic single-pour schedules for non-V60 methods, and cold brew temperature handling.
 
+### 8. [Wetting and Imbibition Kinetics](./physics-model/wetting-kinetics.md)
+How water penetrates coffee particles over time. Covers the exponential wetted fraction model, $k_{wet}$ scaling with grind size, temperature, and roast level, and how $f_{wet}$ gates the slow diffusion phase across all brew methods.
+
 ## Suggested Reading Order
 
 If you're new to the physics of coffee extraction, we recommend starting with the **Core Mathematics** to understand the basic behavior of the simulator. From there, explore **Advanced Kinetics** and **Thermal Dynamics** for a deeper look at advanced features including bimodal PSD, two-phase kinetics, and thermal modeling. Always keep the **Assumptions and Limitations** in mind when interpreting absolute extraction yield numbers.

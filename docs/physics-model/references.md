@@ -32,6 +32,7 @@ This page centralizes the scientific literature used to develop the Brewmulator 
 
 - **Wang, X. & Lim, L.-T.** (2021). Modeling study of coffee extraction at different temperature and grind size conditions to better understand the cold and hot brewing process. *Journal of Food Process Engineering*, 44(8), e13748. DOI: [10.1111/jfpe.13748](https://doi.org/10.1111/jfpe.13748)
 - **Anderson, B. A., Singh, R. P., & Ramaswamy, H. S.** (2003). Diffusivity of CO₂ from roasted coffee. *Journal of Food Engineering*, 59(1), 63–70. DOI: [10.1016/S0260-8774(02)00432-6](https://doi.org/10.1016/S0260-8774(02)00432-6)
+- **Washburn, E.W.** (1921). *The Dynamics of Capillary Flow.* Physical Review, 17(3), 273–283.
 
 ## Roast Degree and Extraction
 

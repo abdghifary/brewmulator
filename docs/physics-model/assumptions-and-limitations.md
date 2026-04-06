@@ -9,10 +9,13 @@ The Brewmulator physics engine uses a simplified model. You should understand th
 - **No fines migration**: In real brewing, small particles can migrate and clog the filter bed. This increases contact time but is not modeled here.
 - **No bed compaction**: The model assumes uniform contact with all particles and ignores the effects of the bed compacting under the weight of water.
 
-## Water Flow Model
+## Water Flow and Saturation Model
 
 - **Ideal water distribution**: We assume water is distributed uniformly across the coffee bed. The model does not account for specific pouring techniques or spiral patterns.
 - **No channeling**: All water is assumed to contact all grounds evenly. Real-world channeling reduces extraction efficiency.
+- **Wetting and Imbibition**: The previous implicit assumption of instant saturation (grounds fully wetted at $t=0$) has been removed. The model now uses a time-dependent wetted fraction $f_{wet}$, though it remains a simplification of true spherical imbibition.
+- **Raw Grind Size for Wetting**: While extraction rates use the effective $d_{32}$ diameter, the wetting model uses the raw coarse-fraction `grindSize`. This reflects the assumption that fines wet near-instantaneously.
+- **Exponential Wetting**: The model uses an exponential relaxation rather than a more physically complex shrinking-core model.
 
 ## Temperature Model
 

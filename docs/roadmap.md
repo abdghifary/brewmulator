@@ -86,17 +86,28 @@ $$\varphi_s = \varphi_{s,ref} \times (d_{ref}/d_{grind}) \times f_{roast,surface
 - Complexity: Low
 - Impact: Low-Medium
 
-### 1.5 Wetting and Imbibition Kinetics
+### 1.5 Wetting and Imbibition Kinetics ✅
+
+**Status: Merged into `feat/brewmulator-wetting-imbibition`.**
+
+### What Was Implemented
+- `waterViscosity(tempC)` — Arrhenius fit for dynamic water viscosity $\mu(T)$
+- `computeWettingFraction(t, grindSize, roastLevel, tempC)` — exponential $f_{wet}$ model
+- Wetting constants: `K_WET_REF`, `D_REF_WET`, `T_REF_WET`, `VISCOSITY_A`, `VISCOSITY_B`
+- `supportsWetting` boolean rollout toggle in MethodConfig (default `false` for all 5 methods)
+- $f_{wet}$ wired into ODE stepper — gates $k_{slow,obs}$ only, $k_{fast,obs}$ never gated
+
+### Formulas
+Wetted fraction model:
+$$f_{wet}(t) = 1 - e^{-k_{wet} \cdot t}$$
+
+Wetting rate:
+$$k_{wet} = K_{WET\_REF} \times (D_{REF\_WET} / grindSize)^2 \times (\mu(T_{REF\_WET}) / \mu(T)) \times f_{roast,wet}$$
 
 We currently assume dry grounds saturate instantly. In reality, water penetration into porous coffee particles takes time. We will model a wetted fraction that ramps from 0 to 1.
 
 Washburn equation for imbibition:
 $$L(t) = \sqrt{\frac{\gamma r \cos\theta \cdot t}{2\mu}}$$
-
-Wetted fraction model:
-$$f_{wet}(t) = 1 - e^{-k_{wet} \cdot t}$$
-
-$k_{wet}$ depends on roast level, grind size, and water temperature. Fresh beans with CO₂ resist wetting, which this model will capture more fundamentally than the current bloom model.
 
 - Complexity: Medium
 - Impact: High

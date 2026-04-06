@@ -51,6 +51,8 @@ Brewmulator is a physics-based coffee extraction simulator. It combines a **Nuxt
 | `methodModifierFast` | Field | `app/stores/simulator/methodConfig.ts` | Per-method fast-phase rate multiplier (TS single source of truth; always pass method=0 to WASM) |
 | `methodModifierSlow` | Field | `app/stores/simulator/methodConfig.ts` | Per-method slow-phase rate multiplier (TS single source of truth; always pass method=0 to WASM) |
 | `useV60PourSchedule` | Composable | `app/stores/simulator/composables/useV60PourSchedule.ts` | V60 pour schedule state & actions |
+| `computeWettingFraction` | Function | `app/stores/simulator/composables/useWetting.ts` | Exponential wetted fraction $f_{wet}(t) = 1 - e^{-k_{wet}t}$; gates slow-phase extraction |
+| `waterViscosity` | Function | `app/stores/simulator/composables/useWetting.ts` | Water dynamic viscosity via Arrhenius fit $\mu(T)$; used to scale $k_{wet}$ |
 | `formatTimeCompact` | Function | `app/stores/simulator/utils.ts` | Chart axis time formatting |
 | `formatTimeFull` | Function | `app/stores/simulator/utils.ts` | Form label time formatting |
 | `clampFinesFraction` | Function | `app/stores/simulator/validation.ts` | Clamps finesFraction to 0–MAX_FINES_FRACTION range |
@@ -85,3 +87,4 @@ pnpm lint            # Lint code
 - **CI Gaps**: CI currently lacks `pnpm build` and `pnpm test` steps. WASM artifacts are not verified against source in CI.
 - **Bimodal PSD**: All 5 brew methods use a Sauter mean diameter (d₃₂) effective grind size to model fines. Controlled by `finesFraction` on `BrewRecipe`. Start at `docs/physics-model.md` and see the detailed pages under `docs/physics-model/` for physics details.
 - **Two-Phase Kinetics**: All 5 brew methods use a two-phase piecewise extraction model (fast surface-wash k_fast + slow Fickian diffusion k_slow). Per-method behavior is controlled by `methodModifierFast`/`methodModifierSlow` in MethodConfig. Key constants: `A = 65000`, `A_FAST = 500`, `E_A_FAST = 25000 J/mol`. Calibrated at T_ref=93°C; ε = k_slow/k_fast ≈ 0.035. Do NOT alter these constants without re-running the full calibration suite (`pnpm test:unit`).
+- **Wetting Kinetics**: Slow-phase extraction ($k_{slow,obs}$) is gated by $f_{wet}(t) = 1 - e^{-k_{wet}t}$. $k_{wet}$ scales as $1/R^2$, inversely with viscosity, and with roast porosity factor. All 5 methods have `supportsWetting: false` by default — enabling requires per-method calibration. Fast phase ($k_{fast,obs}$) is never gated. See `docs/physics-model/wetting-kinetics.md`.

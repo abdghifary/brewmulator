@@ -21,7 +21,8 @@ The Simulator Store acts as the **mandatory bridge** between the Vue frontend an
     ├── useBrewMath.ts
     ├── useGrinderProfile.ts
     ├── usePiecewiseExtraction.ts
-    └── useV60PourSchedule.ts  # V60 pour schedule state & actions (NEW)
+    ├── useV60PourSchedule.ts  # V60 pour schedule state & actions (NEW)
+    └── useWetting.ts          # Wetting & viscosity physics (NEW)
 ```
 
 ## WHERE TO LOOK
@@ -36,6 +37,7 @@ The Simulator Store acts as the **mandatory bridge** between the Vue frontend an
 | **Brew Math** | `useBrewMath()` | `composables/useBrewMath.ts` |
 | **Dose/Water Limits** | `useBrewLimits()` | `composables/useBrewLimits.ts` |
 | **Pour Actions** | `addPourStep()`, `removePourStep()`, `updatePourStep()`, `loadTemplate()`, `clearPourSchedule()` | `composables/useV60PourSchedule.ts` |
+| **Wetting Physics** | `waterViscosity()`, `computeWettingFraction()` | `composables/useWetting.ts` |
 | **Pour State** | `hasPourSchedule`, `pourSchedule` | `composables/useV60PourSchedule.ts` |
 | **Pour Validation** | `clampPourStep()` | `validation.ts` |
 | **Method Config** | `getMethodConfig()`, `METHOD_CONFIGS` | `methodConfig.ts` |
