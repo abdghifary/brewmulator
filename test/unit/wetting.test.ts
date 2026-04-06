@@ -5,13 +5,13 @@ import { VISCOSITY_A, VISCOSITY_B } from '../../app/stores/simulator/constants'
 import type { WasmModule } from '../../app/stores/simulator/types'
 import {
   computePiecewiseCurve,
-  type PiecewiseCurveParams,
+  type PiecewiseCurveParams
 } from '../../app/stores/simulator/composables/usePiecewiseExtraction'
 import {
   computeWettingFraction,
   computeWettingRate,
   waterViscosity,
-  roastWettingFactor,
+  roastWettingFactor
 } from '../../app/stores/simulator/composables/useWetting'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,7 +39,7 @@ function makePiecewiseParams(overrides: Partial<WettingPiecewiseParams> = {}): W
     numPoints: 241,
     wasmModule: wasmModule as WasmModule,
     twoPhaseEnabled: true,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -262,13 +262,13 @@ describe('computePiecewiseCurve with wetting', () => {
       supportsWetting: false,
       grindSize: 100,
       maxTime: 20,
-      numPoints: 201,
+      numPoints: 201
     }) as PiecewiseCurveParams)
     const withWetting = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: true,
       grindSize: 100,
       maxTime: 20,
-      numPoints: 201,
+      numPoints: 201
     }) as PiecewiseCurveParams)
 
     const noWetAt1 = withoutWetting.find(point => Math.abs(point.time - 1) < 0.06)!
@@ -282,10 +282,10 @@ describe('computePiecewiseCurve with wetting', () => {
       supportsWetting: true,
       pourSchedule: [
         { startTime: 0, waterGrams: 60, temperature: 93, isBloom: true },
-        { startTime: 45, waterGrams: 228, temperature: 93 },
+        { startTime: 45, waterGrams: 228, temperature: 93 }
       ],
       maxTime: 240,
-      numPoints: 241,
+      numPoints: 241
     }) as PiecewiseCurveParams)
 
     const finalEY = withWetting[withWetting.length - 1]!.yield
@@ -298,40 +298,40 @@ describe('computePiecewiseCurve with wetting', () => {
       supportsWetting: false,
       pourSchedule: [
         { startTime: 0, waterGrams: 50, temperature: 93, isBloom: false },
-        { startTime: 45, waterGrams: 238, temperature: 93 },
+        { startTime: 45, waterGrams: 238, temperature: 93 }
       ],
       maxTime: 180,
-      numPoints: 181,
+      numPoints: 181
     }) as PiecewiseCurveParams)
 
     const bloomOnly = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: false,
       pourSchedule: [
         { startTime: 0, waterGrams: 50, temperature: 93, isBloom: true },
-        { startTime: 45, waterGrams: 238, temperature: 93 },
+        { startTime: 45, waterGrams: 238, temperature: 93 }
       ],
       maxTime: 180,
-      numPoints: 181,
+      numPoints: 181
     }) as PiecewiseCurveParams)
 
     const wettingOnly = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: true,
       pourSchedule: [
         { startTime: 0, waterGrams: 50, temperature: 93, isBloom: false },
-        { startTime: 45, waterGrams: 238, temperature: 93 },
+        { startTime: 45, waterGrams: 238, temperature: 93 }
       ],
       maxTime: 180,
-      numPoints: 181,
+      numPoints: 181
     }) as PiecewiseCurveParams)
 
     const combined = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: true,
       pourSchedule: [
         { startTime: 0, waterGrams: 50, temperature: 93, isBloom: true },
-        { startTime: 45, waterGrams: 238, temperature: 93 },
+        { startTime: 45, waterGrams: 238, temperature: 93 }
       ],
       maxTime: 180,
-      numPoints: 181,
+      numPoints: 181
     }) as PiecewiseCurveParams)
 
     const baselineAt15 = baseline.find(point => Math.abs(point.time - 15) < 1)!
@@ -352,11 +352,11 @@ describe('computePiecewiseCurve with wetting', () => {
         { startTime: 45, waterGrams: 60, temperature: 93 },
         { startTime: 90, waterGrams: 60, temperature: 93 },
         { startTime: 135, waterGrams: 60, temperature: 93 },
-        { startTime: 180, waterGrams: 60, temperature: 93 },
+        { startTime: 180, waterGrams: 60, temperature: 93 }
       ],
       coffeeGrams: 20,
       maxTime: 240,
-      numPoints: 241,
+      numPoints: 241
     }) as PiecewiseCurveParams)
 
     for (let i = 1; i < curve.length; i++) {
@@ -369,39 +369,39 @@ describe('wetting integration edge cases', () => {
   it('keeps all four bloom and wetting gate variants strictly ordered at t≈2s', () => {
     const nonBloomSchedule = [
       { startTime: 0, waterGrams: 50, temperature: 93, isBloom: false },
-      { startTime: 45, waterGrams: 238, temperature: 93 },
+      { startTime: 45, waterGrams: 238, temperature: 93 }
     ]
     const bloomSchedule = [
       { startTime: 0, waterGrams: 50, temperature: 93, isBloom: true },
-      { startTime: 45, waterGrams: 238, temperature: 93 },
+      { startTime: 45, waterGrams: 238, temperature: 93 }
     ]
 
     const neither = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: false,
       pourSchedule: nonBloomSchedule,
       maxTime: 180,
-      numPoints: 721,
+      numPoints: 721
     }) as PiecewiseCurveParams)
 
     const bloomOnly = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: false,
       pourSchedule: bloomSchedule,
       maxTime: 180,
-      numPoints: 721,
+      numPoints: 721
     }) as PiecewiseCurveParams)
 
     const wettingOnly = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: true,
       pourSchedule: nonBloomSchedule,
       maxTime: 180,
-      numPoints: 721,
+      numPoints: 721
     }) as PiecewiseCurveParams)
 
     const both = computePiecewiseCurve(makePiecewiseParams({
       supportsWetting: true,
       pourSchedule: bloomSchedule,
       maxTime: 180,
-      numPoints: 721,
+      numPoints: 721
     }) as PiecewiseCurveParams)
 
     const neitherAt2 = getYieldAt(neither, 2, 0.2)
@@ -418,7 +418,7 @@ describe('wetting integration edge cases', () => {
       neitherAt2.toFixed(12),
       bloomOnlyAt2.toFixed(12),
       wettingOnlyAt2.toFixed(12),
-      bothAt2.toFixed(12),
+      bothAt2.toFixed(12)
     ]).size).toBe(4)
   })
 
@@ -431,16 +431,16 @@ describe('wetting integration edge cases', () => {
       maxTime: 43200,
       numPoints: 50,
       methodModifierFast: 0.161,
-      methodModifierSlow: 0.081,
+      methodModifierSlow: 0.081
     }
 
     const noWetLong = computePiecewiseCurve(makePiecewiseParams({
       ...coldBrewBase,
-      supportsWetting: false,
+      supportsWetting: false
     }) as PiecewiseCurveParams)
     const wetLong = computePiecewiseCurve(makePiecewiseParams({
       ...coldBrewBase,
-      supportsWetting: true,
+      supportsWetting: true
     }) as PiecewiseCurveParams)
 
     const noWetFinalEY = noWetLong[noWetLong.length - 1]!.yield / 100
@@ -452,13 +452,13 @@ describe('wetting integration edge cases', () => {
       ...coldBrewBase,
       supportsWetting: false,
       maxTime: 600,
-      numPoints: 601,
+      numPoints: 601
     }) as PiecewiseCurveParams)
     const wetEarly = computePiecewiseCurve(makePiecewiseParams({
       ...coldBrewBase,
       supportsWetting: true,
       maxTime: 600,
-      numPoints: 601,
+      numPoints: 601
     }) as PiecewiseCurveParams)
 
     const noWetAt60 = getYieldAt(noWetEarly, 60)
@@ -475,7 +475,7 @@ describe('wetting integration edge cases', () => {
       globalTemp: 93,
       maxTime: 5,
       numPoints: 101,
-      supportsWetting: false,
+      supportsWetting: false
     }) as PiecewiseCurveParams)
     const wetCurve = computePiecewiseCurve(makePiecewiseParams({
       pourSchedule: [{ startTime: 0, waterGrams: 36, temperature: 93 }],
@@ -484,7 +484,7 @@ describe('wetting integration edge cases', () => {
       globalTemp: 93,
       maxTime: 5,
       numPoints: 101,
-      supportsWetting: true,
+      supportsWetting: true
     }) as PiecewiseCurveParams)
 
     const noWetAt5 = noWetCurve[noWetCurve.length - 1]!.yield / 100
@@ -500,14 +500,14 @@ describe('wetting integration edge cases', () => {
       globalTemp: 93,
       maxTime: 180,
       numPoints: 721,
-      supportsWetting: false,
+      supportsWetting: false
     }) as PiecewiseCurveParams)
     const wetCurve = computePiecewiseCurve(makePiecewiseParams({
       grindSize: 1200,
       globalTemp: 93,
       maxTime: 180,
       numPoints: 721,
-      supportsWetting: true,
+      supportsWetting: true
     }) as PiecewiseCurveParams)
 
     const noWetAt15 = getYieldAt(noWetCurve, 15, 0.2)
@@ -523,14 +523,14 @@ describe('wetting integration edge cases', () => {
     const v60LikeBase = {
       pourSchedule: [
         { startTime: 0, waterGrams: 60, temperature: 93, isBloom: true },
-        { startTime: 45, waterGrams: 228, temperature: 93 },
+        { startTime: 45, waterGrams: 228, temperature: 93 }
       ],
       coffeeGrams: 18,
       grindSize: 500,
       maxTime: 180,
       numPoints: 181,
       methodModifierFast: 1.0,
-      methodModifierSlow: 1.0,
+      methodModifierSlow: 1.0
     }
     const frenchPressLikeParams = makePiecewiseParams({
       pourSchedule: [{ startTime: 0, waterGrams: 320, temperature: 93 }],
@@ -542,18 +542,18 @@ describe('wetting integration edge cases', () => {
       numPoints: 121,
       methodModifierFast: 0.25,
       methodModifierSlow: 0.5,
-      supportsWetting: false,
+      supportsWetting: false
     }) as PiecewiseCurveParams
 
     computePiecewiseCurve(makePiecewiseParams({
       ...v60LikeBase,
-      supportsWetting: false,
+      supportsWetting: false
     }) as PiecewiseCurveParams)
     const frenchAfterDryV60 = computePiecewiseCurve(frenchPressLikeParams)
 
     computePiecewiseCurve(makePiecewiseParams({
       ...v60LikeBase,
-      supportsWetting: true,
+      supportsWetting: true
     }) as PiecewiseCurveParams)
     const frenchAfterWetV60 = computePiecewiseCurve(frenchPressLikeParams)
 
