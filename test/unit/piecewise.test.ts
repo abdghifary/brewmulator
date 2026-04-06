@@ -776,22 +776,22 @@ describe('Roast-Level φ_s Scaling', () => {
   // Test 2: light roast must produce LOWER φ_s than medium (FAILS in RED)
   it('light roast returns lower φ_s than medium at same grind', () => {
     const medium = computeSurfaceFraction(500, 1.0)
-    const light  = computeSurfaceFraction(500, 0.8)
+    const light = computeSurfaceFraction(500, 0.8)
     expect(light).toBeLessThan(medium)
   })
 
   // Test 3: dark roast must produce HIGHER φ_s than medium (FAILS in RED)
   it('dark roast returns higher φ_s than medium at same grind', () => {
     const medium = computeSurfaceFraction(500, 1.0)
-    const dark   = computeSurfaceFraction(500, 1.2)
+    const dark = computeSurfaceFraction(500, 1.2)
     expect(dark).toBeGreaterThan(medium)
   })
 
   // Test 4: monotonic ordering across roast levels (FAILS in RED)
   it('φ_s is monotonically increasing with roast level', () => {
-    const light  = computeSurfaceFraction(500, 0.8)
+    const light = computeSurfaceFraction(500, 0.8)
     const medium = computeSurfaceFraction(500, 1.0)
-    const dark   = computeSurfaceFraction(500, 1.2)
+    const dark = computeSurfaceFraction(500, 1.2)
     expect(light).toBeLessThan(medium)
     expect(medium).toBeLessThan(dark)
   })
@@ -841,7 +841,7 @@ describe('Roast-Level φ_s Scaling', () => {
       finesFraction: 0.0,
       pourSchedule: [{ startTime: 0, waterGrams: 250, temperature: 93 }],
       maxTime: 3600,
-      numPoints: 361,
+      numPoints: 361
     }
     // roastLevel=0.8 (light), 1.0 (medium), 1.2 (dark)
     const roastLevels = [0.8, 1.0, 1.2] as const
@@ -863,7 +863,7 @@ describe('Roast-Level φ_s Scaling', () => {
       finesFraction: 0.0,
       pourSchedule: [{ startTime: 0, waterGrams: 250, temperature: 93 }],
       maxTime: 60,
-      numPoints: 61,
+      numPoints: 61
     }
     // Actual dark roast with φ_s scaling (roastLevel=1.2)
     const darkCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.2 }))
@@ -884,7 +884,7 @@ describe('Roast-Level φ_s Scaling', () => {
       roastLevel: 1.2,
       pourSchedule: [{ startTime: 0, waterGrams: 250, temperature: 93 }],
       maxTime: 3600,
-      numPoints: 361,
+      numPoints: 361
     }
     const curve = computePiecewiseCurve(makeParams(recipe))
 
@@ -905,7 +905,7 @@ describe('Roast-Level φ_s Scaling', () => {
       finesFraction: 0.0,
       pourSchedule: [{ startTime: 0, waterGrams: 250, temperature: 93 }],
       maxTime: 60,
-      numPoints: 61,
+      numPoints: 61
     }
 
     const darkCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.2 }))
