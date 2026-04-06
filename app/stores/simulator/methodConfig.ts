@@ -15,6 +15,7 @@ export interface MethodConfig {
   supportsPourSchedule: boolean
   // Extension points for future plans (safe defaults)
   supportsFineFraction: boolean
+  supportsWetting: boolean
   percolationMultiplier: number
   supportsDripperGeometry: boolean
   methodModifierFast: number
@@ -35,6 +36,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     drainBuffer: 45,
     supportsPourSchedule: true,
     supportsFineFraction: true,
+    supportsWetting: false,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     methodModifierFast: 1.0,
@@ -53,6 +55,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     drainBuffer: 45,
     supportsPourSchedule: false,
     supportsFineFraction: true,
+    supportsWetting: false,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
@@ -74,6 +77,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     drainBuffer: 45,
     supportsPourSchedule: false,
     supportsFineFraction: true,
+    supportsWetting: false,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
@@ -95,6 +99,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     drainBuffer: 45,
     supportsPourSchedule: false,
     supportsFineFraction: true,
+    supportsWetting: false,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
@@ -116,6 +121,7 @@ export const METHOD_CONFIGS: Record<BrewMethod, MethodConfig> = {
     drainBuffer: 45,
     supportsPourSchedule: false,
     supportsFineFraction: true,
+    supportsWetting: false,
     percolationMultiplier: 1.0,
     supportsDripperGeometry: false,
     // Two-phase modifiers: recalibrated for universal bimodal PSD (φ=0.15).
