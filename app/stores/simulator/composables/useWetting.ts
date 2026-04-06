@@ -1,4 +1,10 @@
-import { VISCOSITY_A, VISCOSITY_B } from '../constants'
+import {
+  D_REF_WET,
+  K_WET_REF,
+  T_REF_WET,
+  VISCOSITY_A,
+  VISCOSITY_B,
+} from '../constants'
 
 const MIN_WATER_TEMP_C = 0
 const MAX_WATER_TEMP_C = 100
@@ -30,4 +36,28 @@ export function roastWettingFactor(roastLevel: number): number {
     return e1 + t * (e2 - e1)
   }
   return e2
+}
+
+export function computeWettingRate(
+  grindSize: number,
+  roastLevel: number,
+  tempC: number
+): number {
+  const safeGrindSize = Math.max(Number.EPSILON, grindSize)
+  const grindFactor = (D_REF_WET / safeGrindSize) ** 2
+  const viscosityFactor = waterViscosity(T_REF_WET) / waterViscosity(tempC)
+
+  return K_WET_REF * grindFactor * viscosityFactor * roastWettingFactor(roastLevel)
+}
+
+export function computeWettingFraction(
+  t: number,
+  grindSize: number,
+  roastLevel: number,
+  tempC: number
+): number {
+  const safeTime = Math.max(0, t)
+  const wettingRate = computeWettingRate(grindSize, roastLevel, tempC)
+
+  return Math.max(0, Math.min(1, 1 - Math.exp(-wettingRate * safeTime)))
 }
