@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { VISCOSITY_A, VISCOSITY_B } from '../../app/stores/simulator/constants'
-import { waterViscosity } from '../../app/stores/simulator/composables/useWetting'
+import { waterViscosity, roastWettingFactor } from '../../app/stores/simulator/composables/useWetting'
 
 function expectWithinPercent(actual: number, expected: number, percentTolerance: number): void {
   const tolerance = expected * percentTolerance
@@ -51,5 +51,28 @@ describe('waterViscosity', () => {
 
   it('clamps temperatures above 100°C to 100°C', () => {
     expect(waterViscosity(120)).toBeCloseTo(waterViscosity(100), 12)
+  })
+})
+
+describe('roastWettingFactor', () => {
+  it('returns the exact wetting factors at the roast anchor points', () => {
+    expect(roastWettingFactor(0.8)).toBeCloseTo(0.8, 12)
+    expect(roastWettingFactor(1.0)).toBeCloseTo(1.0, 12)
+    expect(roastWettingFactor(1.2)).toBeCloseTo(1.3, 12)
+  })
+
+  it('increases from light to medium to dark roasts', () => {
+    expect(roastWettingFactor(1.2)).toBeGreaterThan(roastWettingFactor(1.0))
+    expect(roastWettingFactor(1.0)).toBeGreaterThan(roastWettingFactor(0.8))
+  })
+
+  it('interpolates linearly between the roast anchor points', () => {
+    expect(roastWettingFactor(0.9)).toBeCloseTo(0.9, 12)
+    expect(roastWettingFactor(1.1)).toBeCloseTo(1.15, 12)
+  })
+
+  it('clamps roast levels outside the supported range to the nearest boundary', () => {
+    expect(roastWettingFactor(0.7)).toBeCloseTo(0.8, 12)
+    expect(roastWettingFactor(1.3)).toBeCloseTo(1.3, 12)
   })
 })
