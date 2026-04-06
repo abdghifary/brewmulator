@@ -28,6 +28,14 @@ export const MAX_FINES_FRACTION = 0.40 // upper bound — blade grinder territor
 export const PHI_SURFACE_REF = 0.30
 export const D_REF_SURFACE = 600
 
+// Roast-dependent surface fraction factors — piecewise linear scaling
+// f_roast,surface: light(0.8)→0.92, medium(1.0)→1.00, dark(1.2)→1.10
+// Values are model inferences from indirect porosity/friability evidence.
+// See docs/research/roast-dependent-phi-s.md for justification.
+export const F_ROAST_SURFACE_LIGHT = 0.92
+export const F_ROAST_SURFACE_MEDIUM = 1.00
+export const F_ROAST_SURFACE_DARK = 1.10
+
 export const v60Templates: V60RecipeTemplate[] = [
   {
     name: 'Tetsu Kasuya 4:6',
@@ -117,6 +125,30 @@ export const roastToNumber = (roast: RoastLevel): number => {
     dark: 1.2
   }
   return map[roast]
+}
+
+/**
+ * Piecewise linear interpolation of roast-dependent surface fraction factor.
+ * Maps roast modifier (0.8=light, 1.0=medium, 1.2=dark) to φ_s scaling factor.
+ * Clamped to [F_ROAST_SURFACE_LIGHT, F_ROAST_SURFACE_DARK] for out-of-range inputs.
+ * @param roastLevel - Roast modifier (0.8=light, 1.0=medium, 1.2=dark)
+ * @returns Roast surface factor for φ_s scaling
+ */
+export const roastSurfaceFactor = (roastLevel: number): number => {
+  const r0 = 0.8, e0 = F_ROAST_SURFACE_LIGHT
+  const r1 = 1.0, e1 = F_ROAST_SURFACE_MEDIUM
+  const r2 = 1.2, e2 = F_ROAST_SURFACE_DARK
+
+  if (roastLevel <= r0) return e0
+  if (roastLevel <= r1) {
+    const t = (roastLevel - r0) / (r1 - r0)
+    return e0 + t * (e1 - e0)
+  }
+  if (roastLevel <= r2) {
+    const t = (roastLevel - r1) / (r2 - r1)
+    return e1 + t * (e2 - e1)
+  }
+  return e2
 }
 
 export const presetDefaults: Record<BrewMethod, BrewPreset> = {
