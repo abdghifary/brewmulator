@@ -67,6 +67,15 @@ describe('MethodConfig', () => {
     }
   })
 
+  describe('MethodConfig wetting fields', () => {
+    it('all methods have supportsWetting set to false (rollout toggle)', () => {
+      for (const method of ALL_METHODS) {
+        const config = METHOD_CONFIGS[method]
+        expect(config.supportsWetting).toBe(false)
+      }
+    })
+  })
+
   it('other extension points have safe defaults', () => {
     for (const method of ALL_METHODS) {
       const config = METHOD_CONFIGS[method]
