@@ -855,7 +855,7 @@ describe('Roast-Level φ_s Scaling', () => {
     }
   })
 
-  it('φ_s scaling amplifies dark roast early extraction beyond rate-constant effect alone', () => {
+  it('dark roast extracts faster than light roast early (composite k_fast + φ_s + E_max effect)', () => {
     const baseParams = {
       coffeeGrams: 15,
       waterGrams: 250,
@@ -865,11 +865,9 @@ describe('Roast-Level φ_s Scaling', () => {
       maxTime: 60,
       numPoints: 61
     }
-    // Actual dark roast with φ_s scaling (roastLevel=1.2)
     const darkCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.2 }))
     const darkEYAt30 = darkCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
 
-    // Dark roast EY at t=30 must exceed light (composite effect of k_fast, E_max, AND φ_s)
     const lightCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 0.8 }))
     const lightEYAt30 = lightCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
     expect(darkEYAt30).toBeGreaterThan(lightEYAt30)
