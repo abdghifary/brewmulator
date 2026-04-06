@@ -898,30 +898,63 @@ describe('Roast-Level φ_s Scaling', () => {
   })
 
   it('φ_s scaling effect is small relative to rate constant effect (<30% of total difference)', () => {
+    const sampleTime = 300
     const baseParams = {
       coffeeGrams: 15,
       waterGrams: 250,
       grindSize: 600,
       finesFraction: 0.0,
       pourSchedule: [{ startTime: 0, waterGrams: 250, temperature: 93 }],
-      maxTime: 60,
-      numPoints: 61
+      maxTime: sampleTime,
+      numPoints: sampleTime + 1
+    }
+
+    const computeYieldAtTimeWithSurfaceFraction = (roastLevel: number, phiS: number) => {
+      const dtStep = baseParams.maxTime / (baseParams.numPoints - 1)
+      const ratio = baseParams.waterGrams / baseParams.coffeeGrams
+      const alpha = wasmModule.ALPHA.value
+      const saturationFactor = 1 + alpha / ratio
+      const yieldEq = wasmModule.getEMax(roastLevel) / saturationFactor
+      let eFastPrev = 0
+      let eSlowPrev = 0
+
+      for (let i = 0; i < baseParams.numPoints; i++) {
+        const t = i * dtStep
+        const dt = i === 0 ? 0 : dtStep
+        const currentTemp = 22 + (93 - 22) * Math.exp(-0.001 * t)
+        const kFastObs = wasmModule.calculateFastRateConstant(currentTemp, baseParams.grindSize, roastLevel, 0) * saturationFactor
+        const kSlowObs = wasmModule.calculateRateConstant(currentTemp, baseParams.grindSize, roastLevel, 0) * saturationFactor
+        const poolFastEq = phiS * yieldEq
+        const poolSlowEq = (1 - phiS) * yieldEq
+        const eFast = i === 0 ? 0 : poolFastEq - (poolFastEq - eFastPrev) * Math.exp(-kFastObs * dt)
+        const eSlow = i === 0 ? 0 : poolSlowEq - (poolSlowEq - eSlowPrev) * Math.exp(-kSlowObs * dt)
+
+        eFastPrev = eFast
+        eSlowPrev = eSlow
+
+        if (Math.abs(t - sampleTime) < 0.6) {
+          return eFast + eSlow
+        }
+      }
+
+      throw new Error(`Missing sample at t=${sampleTime}s`)
     }
 
     const darkCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.2 }))
     const mediumCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.0 }))
 
-    const darkAt30 = darkCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
-    const mediumAt30 = mediumCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
-    const totalDiff = darkAt30 - mediumAt30
+    const darkAtSample = darkCurve.find(p => Math.abs(p.time - sampleTime) < 0.6)!.yield
+    const mediumAtSample = mediumCurve.find(p => Math.abs(p.time - sampleTime) < 0.6)!.yield
 
     // Compute φ_s contribution to the dark roast extraction
     const phiS_dark = computeSurfaceFraction(600, 1.2)
     const phiS_medium = computeSurfaceFraction(600, 1.0)
-    const phiS_delta = phiS_dark - phiS_medium
-    const phiSEffect = darkAt30 * (phiS_delta / phiS_dark)
+    const darkWithMediumPhiAtSample = computeYieldAtTimeWithSurfaceFraction(1.2, phiS_medium)
+    const phiSEffect = darkAtSample - darkWithMediumPhiAtSample
+    const nonPhiEffect = darkWithMediumPhiAtSample - mediumAtSample
 
     // This ensures φ_s scaling doesn't over-contribute to the roast effect
-    expect(phiSEffect).toBeLessThan(0.30 * totalDiff)
+    expect(Math.abs(phiSEffect)).toBeLessThan(0.30 * Math.abs(nonPhiEffect))
+    expect(phiS_dark).toBeGreaterThan(phiS_medium)
   })
 })
