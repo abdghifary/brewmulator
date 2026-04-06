@@ -14,3 +14,20 @@ export function waterViscosity(tempC: number): number {
 
   return VISCOSITY_A * Math.exp(VISCOSITY_B / (clampedTempC + KELVIN_OFFSET))
 }
+
+export function roastWettingFactor(roastLevel: number): number {
+  const r0 = 0.8, e0 = 0.8
+  const r1 = 1.0, e1 = 1.0
+  const r2 = 1.2, e2 = 1.3
+
+  if (roastLevel <= r0) return e0
+  if (roastLevel <= r1) {
+    const t = (roastLevel - r0) / (r1 - r0)
+    return e0 + t * (e1 - e0)
+  }
+  if (roastLevel <= r2) {
+    const t = (roastLevel - r1) / (r2 - r1)
+    return e1 + t * (e2 - e1)
+  }
+  return e2
+}
