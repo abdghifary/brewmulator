@@ -71,6 +71,7 @@ Both $E_{fast,prev}$ and $E_{slow,prev}$ carry forward continuously across pour 
 
 - **Interaction with Bimodal PSD**: The effective grind size $d_{32}$ (Sauter mean) feeds into both $k_{fast}$ and $k_{slow}$ rate constant calculations. However, the surface fraction $\phi_s$ is derived from the **raw** grind size setting, as it represents cell-breaking behavior rather than size distribution.
 - **Interaction with CO₂ Bloom**: During the bloom phase, CO₂ inhibition applies equally to both pools: $k_{fast,eff} = k_{fast} \cdot f_{CO_2}(t)$ and $k_{slow,eff} = k_{slow} \cdot f_{CO_2}(t)$. The gas barrier physically blocks both surface dissolution and pore diffusion.
+- **Interaction with Wetting**: The wetted fraction $f_{wet}(t)$ double-gates only the slow extraction phase. The fast surface wash is always available. Physically, this means that while surface solubles dissolve as soon as water touches the particle exterior, internal solubles must wait for liquid to penetrate the pore network. See [Wetting and Imbibition Kinetics](./wetting-kinetics.md) for the full model.
 
 ### Scope and Gating
 

@@ -44,6 +44,7 @@ The surface solubles fraction $\phi_s$ is derived from the raw grind size settin
 
 - **Bimodal + Two-Phase**: The effective grind size $d_{32}$ feeds into both $k_{fast}$ and $k_{slow}$ calculations.
 - **CO₂ Bloom**: Inhibition applies equally to both the fast and slow rate constants during the bloom phase.
+- **Wetting + Two-Phase**: The wetted fraction $f_{wet}$ double-gates only the slow-phase rate constant $k_{slow,obs}$. Fast-phase surface wash is never gated by wetting. The `supportsWetting` flag in MethodConfig controls this feature rollout.
 - **Thermal Model**: Slurry temperature is recomputed at each segment and used to update the rate constants via the Arrhenius correction.
 
 ## WebAssembly (WASM) Scope
