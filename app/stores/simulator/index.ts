@@ -64,6 +64,7 @@ export const useSimulatorStore = defineStore('simulator', () => {
       globalTemp: recipe.value.temperature,
       finesFraction: clampFinesFraction(recipe.value.finesFraction ?? DEFAULT_FINES_FRACTION),
       twoPhaseEnabled: true,
+      supportsWetting: config.supportsWetting,
       methodModifierFast: config.methodModifierFast,
       methodModifierSlow: config.methodModifierSlow
     })
