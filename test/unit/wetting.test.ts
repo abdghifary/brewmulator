@@ -1,11 +1,47 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
+import { readFile } from 'fs/promises'
+import { join } from 'path'
 import { VISCOSITY_A, VISCOSITY_B } from '../../app/stores/simulator/constants'
+import type { WasmModule } from '../../app/stores/simulator/types'
+import {
+  computePiecewiseCurve,
+  type PiecewiseCurveParams,
+} from '../../app/stores/simulator/composables/usePiecewiseExtraction'
 import {
   computeWettingFraction,
   computeWettingRate,
   waterViscosity,
   roastWettingFactor,
 } from '../../app/stores/simulator/composables/useWetting'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let wasmModule: any
+
+type WettingPiecewiseParams = PiecewiseCurveParams & {
+  supportsWetting?: boolean
+}
+
+beforeAll(async () => {
+  const wasmPath = join(process.cwd(), 'build', 'release.wasm')
+  const wasmBuffer = await readFile(wasmPath)
+  const wasmInstanceSource = await WebAssembly.instantiate(wasmBuffer)
+  wasmModule = wasmInstanceSource.instance.exports
+})
+
+function makePiecewiseParams(overrides: Partial<WettingPiecewiseParams> = {}): WettingPiecewiseParams {
+  return {
+    pourSchedule: [{ startTime: 0, waterGrams: 288, temperature: 93 }],
+    coffeeGrams: 18,
+    grindSize: 500,
+    roastLevel: 1.0,
+    method: 0,
+    maxTime: 240,
+    numPoints: 241,
+    wasmModule: wasmModule as WasmModule,
+    twoPhaseEnabled: true,
+    ...overrides,
+  }
+}
 
 function expectWithinPercent(actual: number, expected: number, percentTolerance: number): void {
   const tolerance = expected * percentTolerance
@@ -179,5 +215,145 @@ describe('computeWettingFraction', () => {
     expect(Number.isFinite(fraction)).toBe(true)
     expect(fraction).toBeGreaterThanOrEqual(0)
     expect(fraction).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('computePiecewiseCurve with wetting', () => {
+  it('keeps backward compatibility when supportsWetting is omitted vs explicitly false', () => {
+    const omitted = computePiecewiseCurve(makePiecewiseParams() as PiecewiseCurveParams)
+    const disabled = computePiecewiseCurve(makePiecewiseParams({ supportsWetting: false }) as PiecewiseCurveParams)
+
+    expect(disabled).toHaveLength(omitted.length)
+    for (let i = 0; i < omitted.length; i++) {
+      expect(disabled[i]!.time).toBeCloseTo(omitted[i]!.time, 12)
+      expect(disabled[i]!.yield).toBeCloseTo(omitted[i]!.yield, 12)
+    }
+  })
+
+  it('suppresses early extraction at t≈5s when supportsWetting=true', () => {
+    const withoutWetting = computePiecewiseCurve(makePiecewiseParams({ supportsWetting: false }) as PiecewiseCurveParams)
+    const withWetting = computePiecewiseCurve(makePiecewiseParams({ supportsWetting: true }) as PiecewiseCurveParams)
+
+    const noWetAt5 = withoutWetting.find(point => Math.abs(point.time - 5) < 0.6)!
+    const wetAt5 = withWetting.find(point => Math.abs(point.time - 5) < 0.6)!
+
+    expect(wetAt5.yield).toBeLessThan(noWetAt5.yield)
+  })
+
+  it('converges by t=120s to within 0.5% absolute EY difference', () => {
+    const withoutWetting = computePiecewiseCurve(makePiecewiseParams({ supportsWetting: false, maxTime: 120, numPoints: 121 }) as PiecewiseCurveParams)
+    const withWetting = computePiecewiseCurve(makePiecewiseParams({ supportsWetting: true, maxTime: 120, numPoints: 121 }) as PiecewiseCurveParams)
+
+    const noWetAt120 = withoutWetting[withoutWetting.length - 1]!
+    const wetAt120 = withWetting[withWetting.length - 1]!
+
+    expect(Math.abs(wetAt120.yield / 100 - noWetAt120.yield / 100)).toBeLessThan(0.005)
+  })
+
+  it('keeps fast-phase dominated extraction at t≈1s effectively unchanged', () => {
+    const withoutWetting = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: false,
+      grindSize: 100,
+      maxTime: 20,
+      numPoints: 201,
+    }) as PiecewiseCurveParams)
+    const withWetting = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: true,
+      grindSize: 100,
+      maxTime: 20,
+      numPoints: 201,
+    }) as PiecewiseCurveParams)
+
+    const noWetAt1 = withoutWetting.find(point => Math.abs(point.time - 1) < 0.06)!
+    const wetAt1 = withWetting.find(point => Math.abs(point.time - 1) < 0.06)!
+
+    expect(wetAt1.yield).toBeCloseTo(noWetAt1.yield, 2)
+  })
+
+  it('keeps final EY in plausible V60 range at t=240s with wetting enabled', () => {
+    const withWetting = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: true,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 60, temperature: 93, isBloom: true },
+        { startTime: 45, waterGrams: 228, temperature: 93 },
+      ],
+      maxTime: 240,
+      numPoints: 241,
+    }) as PiecewiseCurveParams)
+
+    const finalEY = withWetting[withWetting.length - 1]!.yield
+    expect(finalEY).toBeGreaterThanOrEqual(15)
+    expect(finalEY).toBeLessThanOrEqual(24)
+  })
+
+  it('applies stronger suppression when bloom and wetting gates are combined', () => {
+    const baseline = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: false,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 50, temperature: 93, isBloom: false },
+        { startTime: 45, waterGrams: 238, temperature: 93 },
+      ],
+      maxTime: 180,
+      numPoints: 181,
+    }) as PiecewiseCurveParams)
+
+    const bloomOnly = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: false,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 50, temperature: 93, isBloom: true },
+        { startTime: 45, waterGrams: 238, temperature: 93 },
+      ],
+      maxTime: 180,
+      numPoints: 181,
+    }) as PiecewiseCurveParams)
+
+    const wettingOnly = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: true,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 50, temperature: 93, isBloom: false },
+        { startTime: 45, waterGrams: 238, temperature: 93 },
+      ],
+      maxTime: 180,
+      numPoints: 181,
+    }) as PiecewiseCurveParams)
+
+    const combined = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: true,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 50, temperature: 93, isBloom: true },
+        { startTime: 45, waterGrams: 238, temperature: 93 },
+      ],
+      maxTime: 180,
+      numPoints: 181,
+    }) as PiecewiseCurveParams)
+
+    const baselineAt15 = baseline.find(point => Math.abs(point.time - 15) < 1)!
+    const bloomOnlyAt15 = bloomOnly.find(point => Math.abs(point.time - 15) < 1)!
+    const wettingOnlyAt15 = wettingOnly.find(point => Math.abs(point.time - 15) < 1)!
+    const combinedAt15 = combined.find(point => Math.abs(point.time - 15) < 1)!
+
+    expect(combinedAt15.yield).toBeLessThan(bloomOnlyAt15.yield)
+    expect(combinedAt15.yield).toBeLessThan(wettingOnlyAt15.yield)
+    expect(combinedAt15.yield).toBeLessThan(baselineAt15.yield)
+  })
+
+  it('maintains monotonic non-decreasing yield with wetting enabled', () => {
+    const curve = computePiecewiseCurve(makePiecewiseParams({
+      supportsWetting: true,
+      pourSchedule: [
+        { startTime: 0, waterGrams: 60, temperature: 93, isBloom: true },
+        { startTime: 45, waterGrams: 60, temperature: 93 },
+        { startTime: 90, waterGrams: 60, temperature: 93 },
+        { startTime: 135, waterGrams: 60, temperature: 93 },
+        { startTime: 180, waterGrams: 60, temperature: 93 },
+      ],
+      coffeeGrams: 20,
+      maxTime: 240,
+      numPoints: 241,
+    }) as PiecewiseCurveParams)
+
+    for (let i = 1; i < curve.length; i++) {
+      expect(curve[i]!.yield).toBeGreaterThanOrEqual(curve[i - 1]!.yield)
+    }
   })
 })

@@ -3,6 +3,7 @@ import {
   T_AMBIENT, H_COOL, K_DEGAS, BLOOM_INHIBITION,
   FINES_GRIND_SIZE, PHI_SURFACE_REF, D_REF_SURFACE, roastSurfaceFactor
 } from '../constants'
+import { computeWettingFraction } from './useWetting'
 
 export interface PiecewiseCurveParams {
   pourSchedule: PourSchedule
@@ -16,6 +17,7 @@ export interface PiecewiseCurveParams {
   globalTemp?: number
   finesFraction?: number // 0.0-0.40, fraction of mass that is fines
   twoPhaseEnabled?: boolean
+  supportsWetting?: boolean
   methodModifierFast?: number // multiplied onto kFast after WASM call, default 1.0
   methodModifierSlow?: number // multiplied onto kSlow after WASM call, default 1.0
 }
@@ -131,7 +133,11 @@ export function computePiecewiseCurve(params: PiecewiseCurveParams): ExtractionP
       kSlow *= (params.methodModifierSlow ?? 1.0)
 
       const kFastObs = kFast * saturationFactor
-      const kSlowObs = kSlow * saturationFactor
+      let kSlowObs = kSlow * saturationFactor
+      if (params.supportsWetting) {
+        const fWet = computeWettingFraction(t, params.grindSize, params.roastLevel, currentTemp)
+        kSlowObs *= fWet
+      }
       const poolFastEq = phiS * yieldEq
       const poolSlowEq = (1 - phiS) * yieldEq
       const eFast = i === 0 ? 0 : poolFastEq - (poolFastEq - eFastPrev) * Math.exp(-kFastObs * dt)
