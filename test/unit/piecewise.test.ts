@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { readFile } from 'fs/promises'
 import { join } from 'path'
 import type { WasmModule } from '../../app/stores/simulator/types'
-import { PHI_SURFACE_REF } from '../../app/stores/simulator/constants'
+import { PHI_SURFACE_REF, roastSurfaceFactor } from '../../app/stores/simulator/constants'
 import { computePiecewiseCurve, computeEffectiveGrindSize, computeSurfaceFraction, type PiecewiseCurveParams } from '../../app/stores/simulator/composables/usePiecewiseExtraction'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -763,5 +763,68 @@ describe('WASM modifier neutralization', () => {
 
     expect(espressoAt5).toBeCloseTo(neutralAt5, 10)
     expect(espressoAt10).toBeCloseTo(neutralAt10, 10)
+  })
+
+  describe('Roast-Level φ_s Scaling', () => {
+    // Test 1: backward compat — medium roast at reference grind returns PHI_SURFACE_REF
+    // (PASSES in RED phase: f_roast=1.0 is algebraically invisible when second arg ignored)
+    it('medium roast returns identical φ_s at reference grind', () => {
+      expect(computeSurfaceFraction(600, 1.0)).toBeCloseTo(PHI_SURFACE_REF, 10)
+    })
+
+    // Test 2: light roast must produce LOWER φ_s than medium (FAILS in RED)
+    it('light roast returns lower φ_s than medium at same grind', () => {
+      const medium = computeSurfaceFraction(500, 1.0)
+      const light  = computeSurfaceFraction(500, 0.8)
+      expect(light).toBeLessThan(medium)
+    })
+
+    // Test 3: dark roast must produce HIGHER φ_s than medium (FAILS in RED)
+    it('dark roast returns higher φ_s than medium at same grind', () => {
+      const medium = computeSurfaceFraction(500, 1.0)
+      const dark   = computeSurfaceFraction(500, 1.2)
+      expect(dark).toBeGreaterThan(medium)
+    })
+
+    // Test 4: monotonic ordering across roast levels (FAILS in RED)
+    it('φ_s is monotonically increasing with roast level', () => {
+      const light  = computeSurfaceFraction(500, 0.8)
+      const medium = computeSurfaceFraction(500, 1.0)
+      const dark   = computeSurfaceFraction(500, 1.2)
+      expect(light).toBeLessThan(medium)
+      expect(medium).toBeLessThan(dark)
+    })
+
+    // Test 5: exact value for light roast (FAILS in RED — returns 0.36 not 0.3312)
+    it('exact φ_s value matches spec for light roast (500μm, roastLevel=0.8)', () => {
+      // PHI_SURFACE_REF * (D_REF_SURFACE / grindSize) * F_ROAST_SURFACE_LIGHT
+      // = 0.30 * (600 / 500) * 0.92 = 0.3312
+      expect(computeSurfaceFraction(500, 0.8)).toBeCloseTo(0.3312, 4)
+    })
+
+    // Test 6: exact value for dark roast (FAILS in RED — returns 0.36 not 0.3960)
+    it('exact φ_s value matches spec for dark roast (500μm, roastLevel=1.2)', () => {
+      // PHI_SURFACE_REF * (D_REF_SURFACE / grindSize) * F_ROAST_SURFACE_DARK
+      // = 0.30 * (600 / 500) * 1.10 = 0.3960
+      expect(computeSurfaceFraction(500, 1.2)).toBeCloseTo(0.3960, 4)
+    })
+
+    // Test 7: clamping still works for dark roast at fine grind (PASSES in RED)
+    it('clamp: dark roast at extreme fine grind (100μm) does not exceed 1.0', () => {
+      expect(computeSurfaceFraction(100, 1.2)).toBeLessThanOrEqual(1.0)
+    })
+
+    // Sanity checks for roastSurfaceFactor helper
+    it('roastSurfaceFactor returns 1.00 for medium (roastLevel=1.0)', () => {
+      expect(roastSurfaceFactor(1.0)).toBeCloseTo(1.00, 10)
+    })
+
+    it('roastSurfaceFactor returns 0.92 for light (roastLevel=0.8)', () => {
+      expect(roastSurfaceFactor(0.8)).toBeCloseTo(0.92, 10)
+    })
+
+    it('roastSurfaceFactor returns 1.10 for dark (roastLevel=1.2)', () => {
+      expect(roastSurfaceFactor(1.2)).toBeCloseTo(1.10, 10)
+    })
   })
 })
