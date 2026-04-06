@@ -108,7 +108,7 @@ These are different physical effects and therefore belong in different parameter
 
 The earlier exploratory code comment in `usePiecewiseExtraction.ts` suggested approximate roast factors of 0.85 / 1.00 / 1.15. Those values were useful as a first-pass hypothesis, but they are somewhat aggressive once Brewmulator's existing dark-roast multiplier on $k_{fast}$ is taken seriously. The revised 0.92 / 1.00 / 1.10 anchors are more conservative and reduce the risk of double-counting roast effects across both the fast rate constant and the surface-accessible fraction.
 
-## Proposed Model
+## Model Specification
 
 ### Anchor Values
 

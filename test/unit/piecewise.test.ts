@@ -876,7 +876,7 @@ describe('Roast-Level φ_s Scaling', () => {
   })
 
   it('dark roast early EY never exceeds equilibrium ceiling at any time point', () => {
-    const curve = computePiecewiseCurve(makeParams({
+    const recipe = {
       coffeeGrams: 15,
       waterGrams: 250,
       grindSize: 600,
@@ -885,15 +885,19 @@ describe('Roast-Level φ_s Scaling', () => {
       pourSchedule: [{ startTime: 0, waterGrams: 250, temperature: 93 }],
       maxTime: 3600,
       numPoints: 361,
-    }))
-    // No point should exceed 35% — E_max(dark) ≈ 25%, yieldEq < 25% at ratio 16.67
-    // Using generous bound of 35% to avoid WASM coupling in test
+    }
+    const curve = computePiecewiseCurve(makeParams(recipe))
+
+    // yieldEq = getEMax(1.2) / (1 + alpha / ratio)
+    const ratio = recipe.waterGrams / recipe.coffeeGrams
+    const yieldEq = wasmModule.getEMax(1.2) / (1 + wasmModule.ALPHA.value / ratio)
+
     for (const point of curve) {
-      expect(point.yield).toBeLessThanOrEqual(35)
+      expect(point.yield).toBeLessThanOrEqual(yieldEq * 100)
     }
   })
 
-  it('light roast φ_s scaling produces lower early EY than dark roast φ_s scaling', () => {
+  it('φ_s scaling effect is small relative to rate constant effect (<30% of total difference)', () => {
     const baseParams = {
       coffeeGrams: 15,
       waterGrams: 250,
@@ -903,13 +907,21 @@ describe('Roast-Level φ_s Scaling', () => {
       maxTime: 60,
       numPoints: 61,
     }
-    const lightCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 0.8 }))
-    const darkCurve  = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.2 }))
 
-    const lightAt30 = lightCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
-    const darkAt30  = darkCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
+    const darkCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.2 }))
+    const mediumCurve = computePiecewiseCurve(makeParams({ ...baseParams, roastLevel: 1.0 }))
 
-    // Dark roast should extract more at t=30 (higher φ_s + higher k_fast + different E_max)
-    expect(darkAt30).toBeGreaterThan(lightAt30)
+    const darkAt30 = darkCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
+    const mediumAt30 = mediumCurve.find(p => Math.abs(p.time - 30) < 0.6)!.yield
+    const totalDiff = darkAt30 - mediumAt30
+
+    // Compute φ_s contribution to the dark roast extraction
+    const phiS_dark = computeSurfaceFraction(600, 1.2)
+    const phiS_medium = computeSurfaceFraction(600, 1.0)
+    const phiS_delta = phiS_dark - phiS_medium
+    const phiSEffect = darkAt30 * (phiS_delta / phiS_dark)
+
+    // This ensures φ_s scaling doesn't over-contribute to the roast effect
+    expect(phiSEffect).toBeLessThan(0.30 * totalDiff)
   })
 })
