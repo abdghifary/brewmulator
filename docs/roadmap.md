@@ -43,7 +43,7 @@ $$E(t) = \varphi_s \cdot E_{max,fast}(1 - e^{-k_{fast}t}) + (1-\varphi_s) \cdot 
 
 ### Validation
 
-Tests cover Moroney $\epsilon$ range (0.025–0.08), temperature sensitivity, calibration targets, monotonicity, and bloom interaction. Remaining open task: scaling $\varphi_s$ by roast level (see Phase 1.4).
+Tests cover Moroney $\epsilon$ range (0.025–0.08), temperature sensitivity, calibration targets, monotonicity, and bloom interaction. Scaling $\varphi_s$ by roast level completed in Phase 1.4 ✅.
 
 ## Phase 1: Universal Extraction Core
 
@@ -74,7 +74,9 @@ Detailed research and the piecewise linear model are documented in `docs/researc
 - Complexity: Low
 - Impact: Medium
 
-### 1.4 Roast-Level $\varphi_s$ Scaling
+### 1.4 Roast-Level $\varphi_s$ Scaling ✅
+
+**Status: Merged into `feat/brewmulator-roast-phi-s-scaling`.** Implemented via `computeSurfaceFraction(grindSize, roastLevel)` in TypeScript with piecewise linear roast interpolation. Research documented in `docs/research/roast-dependent-phi-s.md`.
 
 Darker roasts are more porous, leading to a higher surface-accessible fraction. This is already noted in the two-phase branch code.
 
