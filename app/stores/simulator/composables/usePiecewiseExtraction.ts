@@ -1,7 +1,7 @@
 import type { PourSchedule, ExtractionPoint, WasmModule, BrewRecipe, PourStep } from '../types'
 import {
   T_AMBIENT, H_COOL, K_DEGAS, BLOOM_INHIBITION,
-  FINES_GRIND_SIZE, PHI_SURFACE_REF, D_REF_SURFACE
+  FINES_GRIND_SIZE, PHI_SURFACE_REF, D_REF_SURFACE, roastSurfaceFactor
 } from '../constants'
 
 export interface PiecewiseCurveParams {
@@ -46,25 +46,23 @@ export function computeEffectiveGrindSize(
 }
 
 /**
- * Compute surface solubles fraction from grind size.
+ * Compute surface solubles fraction from grind size and roast level.
  *
  * φ_s represents the fraction of total extractable solubles that sit on
  * broken cell surfaces (created during grinding). Finer grinding breaks
- * more cells, exposing more surface solubles.
+ * more cells, exposing more surface solubles. Darker roasts are more
+ * brittle/porous, shattering more cells at the same grind setting.
  *
- * Scaling: φ_s ∝ 1/d — surface-area-to-volume ratio of broken fragments.
+ * Formula: φ_s = PHI_SURFACE_REF × (D_REF_SURFACE / grindSize) × f_{roast,surface}
  * Clamped to [0, 1] to prevent physically impossible values at extreme grind sizes.
  *
- * Reference: Spiro & Selwood (1984) — φ_s ≈ 0.30 at ~600μm for caffeine.
+ * Scaled by roast-dependent friability factor (see docs/research/roast-dependent-phi-s.md).
+ * f_{roast,surface}: light(0.8)→0.92, medium(1.0)→1.00, dark(1.2)→1.10
  *
- * Potential extension: Scale φ_s by roast level (darker = more brittle = higher φ_s).
- * Dark roasts undergo more cellulose pyrolysis, making cell walls fragile.
- * The same grinder setting shatters more cells on a dark roast, increasing
- * the surface solubles fraction. Approximate scaling: φ_s *= roastFactor
- * where roastFactor ≈ 0.85 (light), 1.0 (medium), 1.15 (dark).
+ * Reference: Spiro & Selwood (1984) — φ_s ≈ 0.30 at ~600μm for caffeine.
  */
-export function computeSurfaceFraction(grindSize: number): number {
-  return Math.max(0, Math.min(1, PHI_SURFACE_REF * (D_REF_SURFACE / grindSize)))
+export function computeSurfaceFraction(grindSize: number, roastLevel: number = 1.0): number {
+  return Math.max(0, Math.min(1, PHI_SURFACE_REF * (D_REF_SURFACE / grindSize) * roastSurfaceFactor(roastLevel)))
 }
 
 export function generateSyntheticSchedule(recipe: BrewRecipe): PourStep[] {
@@ -89,7 +87,7 @@ export function computePiecewiseCurve(params: PiecewiseCurveParams): ExtractionP
   let ePrev = 0
   let eFastPrev = 0
   let eSlowPrev = 0
-  const phiS = twoPhaseEnabled ? computeSurfaceFraction(grindSize) : 0
+  const phiS = twoPhaseEnabled ? computeSurfaceFraction(grindSize, roastLevel) : 0
 
   for (let i = 0; i < numPoints; i++) {
     const t = i * dtStep
