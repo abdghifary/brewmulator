@@ -90,14 +90,18 @@ $$\varphi_s = \varphi_{s,ref} \times (d_{ref}/d_{grind}) \times f_{roast,surface
 
 **Status: Merged into `feat/brewmulator-wetting-imbibition`.**
 
+We currently assume dry grounds saturate instantly. In reality, water penetration into porous coffee particles takes time. We will model a wetted fraction that ramps from 0 to 1.
+
 ### What Was Implemented
-- `waterViscosity(tempC)` — Arrhenius fit for dynamic water viscosity $\mu(T)$
-- `computeWettingFraction(t, grindSize, roastLevel, tempC)` — exponential $f_{wet}$ model
-- Wetting constants: `K_WET_REF`, `D_REF_WET`, `T_REF_WET`, `VISCOSITY_A`, `VISCOSITY_B`
-- `supportsWetting` boolean rollout toggle in MethodConfig (default `false` for all 5 methods)
-- $f_{wet}$ wired into ODE stepper — gates $k_{slow,obs}$ only, $k_{fast,obs}$ never gated
+
+- `waterViscosity(tempC)` — Arrhenius fit for $\mu(T)$ dynamic viscosity.
+- `computeWettingFraction(t, grindSize, roastLevel, tempC)` — Exponential $f_{wet}$ model.
+- Wetting constants in `constants.ts` ($K_{WET\_REF}$, $D_{REF\_WET}$, $T_{REF\_WET}$, $VISCOSITY\_A$, $VISCOSITY\_B$).
+- `supportsWetting` boolean rollout toggle in MethodConfig (default `false` for all 5 methods).
+- $f_{wet}$ wired into ODE stepper in `computePiecewiseCurve()` — gates $k_{slow,obs}$ only.
 
 ### Formulas
+
 Wetted fraction model:
 $$f_{wet}(t) = 1 - e^{-k_{wet} \cdot t}$$
 
@@ -106,6 +110,10 @@ $$k_{wet} = K_{WET\_REF} \times (D_{REF\_WET} / grindSize)^2 \times (\mu(T_{REF\
 
 - Complexity: Medium
 - Impact: High
+
+### Activation Status
+
+Wetting and imbibition code is fully implemented and tested, but the feature is not yet active (`supportsWetting: false` for all methods). Enabling the model will change early extraction yield magnitudes because existing `methodModifierSlow` values were calibrated assuming instant saturation. See `docs/physics-model/wetting-kinetics.md` for the full activation and recalibration guide. V60 is the suggested starting point for per-method activation.
 
 ### 1.6 External Mass-Transfer and Agitation Modifier
 
